@@ -144,6 +144,13 @@
     }
     .dealer-remove:hover { background: #fdecea; }
 
+    .entry-delete {
+      color: #c0392b; cursor: pointer; font-size: 16px;
+      line-height: 1; padding: 6px 8px; border-radius: 8px;
+      transition: background 0.15s; flex-shrink: 0;
+    }
+    .entry-delete:hover { background: #fdecea; }
+
     .setup-banner {
       background: #fff8e1; border: 1.5px solid #f9ca24;
       border-radius: 14px; padding: 16px; margin: 0 16px 16px;
@@ -371,11 +378,14 @@ async function loadReport() {
     const rows = entries.length ? entries.map(e => {
       const dt = new Date(e.date + 'T00:00:00');
       const dayStr = String(dt.getDate()).padStart(2,'0') + '/' + String(dt.getMonth()+1).padStart(2,'0');
-      return `<div class="entry-row">
+      return `<div class="entry-row" id="erow-${e.id}">
         <span class="entry-date">${dayStr}</span>
-        <div style="text-align:right">
-          <div class="entry-pieces">${e.pieces} পিস</div>
-          <div class="entry-money">${(e.pieces * dealer.price_per_piece).toLocaleString('bn-BD')} ৳</div>
+        <div style="text-align:right;display:flex;align-items:center;gap:12px">
+          <div>
+            <div class="entry-pieces">${e.pieces} পিস</div>
+            <div class="entry-money">${(e.pieces * dealer.price_per_piece).toLocaleString('bn-BD')} ৳</div>
+          </div>
+          <span class="entry-delete" onclick="deleteEntry('${e.id}')">✕</span>
         </div>
       </div>`;
     }).join('') : '<div class="empty">এই মাসে কোন এন্ট্রি নেই</div>';
@@ -412,6 +422,17 @@ async function loadReport() {
   } catch(e) {
     el.innerHTML = '<div class="empty">সমস্যা হয়েছে</div>';
   }
+}
+
+async function deleteEntry(id) {
+  if (!confirm('এই এন্ট্রি মুছে ফেলবেন?')) return;
+  try {
+    await db('entries?id=eq.' + id, 'DELETE');
+    const row = document.getElementById('erow-' + id);
+    if (row) row.remove();
+    showToast('এন্ট্রি মুছে গেছে');
+    loadReport();
+  } catch(e) { showToast('সমস্যা হয়েছে', true); }
 }
 
 function switchTab(tab) {
