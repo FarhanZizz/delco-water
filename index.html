@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ডেলকো ওয়াটার</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f4f7f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .header {
+      width: 100%;
+      background: linear-gradient(135deg, #0f6e56 0%, #1d9e75 100%);
+      color: #fff;
+      padding: 32px 20px 28px;
+      border-radius: 0 0 32px 32px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(15,110,86,0.25);
+      margin-bottom: 40px;
+    }
+    .logo {
+      width: 64px; height: 64px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 14px;
+    }
+    .header h1 { font-size: 26px; font-weight: 700; }
+    .header p { font-size: 14px; opacity: 0.8; margin-top: 5px; }
+
+    .launcher { width: 100%; max-width: 420px; padding: 0 20px; display: flex; flex-direction: column; gap: 16px; }
+
+    .launch-btn {
+      display: flex; align-items: center; gap: 18px;
+      background: #fff;
+      border: 1.5px solid #e0ede8;
+      border-radius: 20px;
+      padding: 22px 20px;
+      cursor: pointer;
+      text-decoration: none;
+      color: #1a1a1a;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      transition: all 0.18s;
+    }
+    .launch-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(15,110,86,0.15); border-color: #0f6e56; }
+    .launch-btn:active { transform: scale(0.98); }
+
+    .btn-icon {
+      width: 56px; height: 56px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0;
+    }
+    .btn-icon.green { background: #e8f5ef; }
+    .btn-icon.blue { background: #e8f0fb; }
+
+    .btn-text { flex: 1; }
+    .btn-title { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+    .btn-sub { font-size: 13px; color: #777; }
+    .btn-arrow { font-size: 20px; color: #bbb; }
+
+    .footer { margin-top: 40px; font-size: 13px; color: #aaa; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">💧</div>
+    <h1>ডেলকো ওয়াটার</h1>
+    <p>হিসাব ব্যবস্থাপনা</p>
+  </div>
+
+  <div class="launcher">
+    <a class="launch-btn" href="dealers.html">
+      <div class="btn-icon green">🏪</div>
+      <div class="btn-text">
+        <div class="btn-title">ডিলার হিসাব</div>
+        <div class="btn-sub">রাজ্জাক, সরদার, ইউসুফ ও অন্যান্য</div>
+      </div>
+      <div class="btn-arrow">›</div>
+    </a>
+
+    <a class="launch-btn" href="aminul.html">
+      <div class="btn-icon blue">👤</div>
+      <div class="btn-text">
+        <div class="btn-title">আমিনুল হিসাব</div>
+        <div class="btn-sub">বিক্রয়, বাকি, খরচ ও জমা</div>
+      </div>
+      <div class="btn-arrow">›</div>
+    </a>
+  </div>
+
+  <div class="footer">ডেলকো ওয়াটার © ২০২৫</div>
+</body>
+</html>
