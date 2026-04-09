@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>কাস্টমার তালিকা — ডেলকো ওয়াটার</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f4f7f5; color: #1a1a1a; min-height: 100vh; }
+    .app { max-width: 480px; margin: 0 auto; padding-bottom: 80px; }
+
+    .header {
+      background: linear-gradient(135deg, #1a4a7a 0%, #2d6cc0 100%);
+      color: #fff; padding: 18px 20px 20px;
+      border-radius: 0 0 24px 24px; margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(26,74,122,0.25);
+    }
+    .header a { color: rgba(255,255,255,0.8); text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+    .header h1 { font-size: 22px; font-weight: 700; }
+    .header p { font-size: 13px; opacity: 0.8; margin-top: 3px; }
+
+    .summary-bar { display: flex; gap: 10px; padding: 0 16px; margin-bottom: 14px; }
+    .summary-pill {
+      flex: 1; background: #fff; border: 1px solid #c8d8f0;
+      border-radius: 14px; padding: 12px 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .summary-pill-label { font-size: 11px; color: #888; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+    .summary-pill-value { font-size: 22px; font-weight: 700; color: #1a4a7a; }
+
+    .search-wrap { position: relative; padding: 0 16px; margin-bottom: 12px; }
+    .search-wrap input {
+      width: 100%; padding: 13px 16px 13px 44px; font-size: 16px;
+      border: 1.5px solid #ddd; border-radius: 14px;
+      background: #fff; color: #1a1a1a; outline: none;
+      font-family: inherit; transition: border-color 0.15s; -webkit-appearance: none;
+    }
+    .search-wrap input:focus { border-color: #1a4a7a; box-shadow: 0 0 0 3px rgba(26,74,122,0.1); }
+    .search-icon { position: absolute; left: 30px; top: 50%; transform: translateY(-50%); font-size: 16px; pointer-events: none; }
+
+    .add-btn-wrap { padding: 0 16px; margin-bottom: 16px; }
+    .btn-add {
+      width: 100%; padding: 14px; font-size: 16px; font-weight: 700;
+      border-radius: 14px; border: none; cursor: pointer;
+      background: #1a4a7a; color: #fff; font-family: inherit; transition: all 0.15s;
+    }
+    .btn-add:hover { background: #153d66; }
+    .btn-add:active { transform: scale(0.97); }
+
+    .list-wrap { padding: 0 16px; }
+
+    .customer-card {
+      background: #fff; border: 1px solid #e8e8e8;
+      border-radius: 18px; padding: 16px; margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+    .card-name { font-size: 18px; font-weight: 700; }
+    .card-address { font-size: 13px; color: #777; margin-top: 3px; }
+    .price-badge {
+      background: #e8f5ef; color: #1a4a7a; border-radius: 50px;
+      padding: 5px 13px; font-size: 13px; font-weight: 700;
+      white-space: nowrap; flex-shrink: 0; margin-left: 10px;
+    }
+    .card-meta { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .meta-pill {
+      display: flex; align-items: center; gap: 5px;
+      background: #f6f6f6; border-radius: 8px;
+      padding: 5px 10px; font-size: 13px; color: #555;
+    }
+    .card-actions { display: flex; gap: 7px; }
+    .action-btn {
+      flex: 1; padding: 10px 6px; font-size: 13px; font-weight: 600;
+      border-radius: 10px; border: none; cursor: pointer;
+      font-family: inherit; transition: all 0.15s; text-align: center;
+      text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .action-btn:active { transform: scale(0.96); }
+    .btn-call { background: #e8f5ef; color: #1a4a7a; }
+    .btn-wa { background: #e7f8ee; color: #1a7a40; }
+    .btn-edit { background: #e8f0fb; color: #1a4a7a; }
+    .btn-del { background: #fdecea; color: #c0392b; }
+
+    .empty { text-align: center; padding: 50px 20px; color: #aaa; font-size: 15px; line-height: 1.6; }
+    .loader { text-align: center; padding: 50px; color: #999; font-size: 15px; }
+    .no-result { text-align: center; padding: 30px; color: #aaa; font-size: 15px; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45); z-index: 100;
+      align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 480px;
+      border-radius: 24px 24px 0 0; padding: 24px 20px 44px;
+      max-height: 92vh; overflow-y: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal-title { font-size: 20px; font-weight: 700; }
+    .modal-close {
+      background: #f0f0f0; border: none; width: 34px; height: 34px;
+      border-radius: 50%; font-size: 16px; cursor: pointer; line-height: 34px; text-align: center;
+    }
+    label { font-size: 15px; font-weight: 600; color: #333; display: block; margin-bottom: 7px; }
+    .modal input {
+      width: 100%; padding: 13px 14px; font-size: 17px;
+      border: 1.5px solid #ddd; border-radius: 12px;
+      background: #fafafa; color: #1a1a1a; outline: none;
+      font-family: inherit; transition: border-color 0.15s;
+      -webkit-appearance: none; appearance: none; margin-bottom: 14px;
+    }
+    .modal input:focus { border-color: #1a4a7a; box-shadow: 0 0 0 3px rgba(26,74,122,0.1); }
+    .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+    .btn-save {
+      flex: 1; padding: 15px; font-size: 17px; font-weight: 700;
+      border-radius: 14px; border: none; cursor: pointer;
+      background: #1a4a7a; color: #fff; font-family: inherit; transition: all 0.15s;
+    }
+    .btn-save:hover { background: #153d66; }
+    .btn-cancel {
+      padding: 15px 20px; font-size: 16px; font-weight: 600;
+      border-radius: 14px; border: 1.5px solid #ddd; cursor: pointer;
+      background: #fff; color: #555; font-family: inherit;
+    }
+
+    .toast {
+      position: fixed; bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1d9e75; color: #fff; padding: 13px 28px;
+      border-radius: 50px; font-size: 15px; font-weight: 600; z-index: 9999;
+      opacity: 0; transition: all 0.3s; pointer-events: none;
+      white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.error { background: #c0392b; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <a href="index.html">&#8249; হোম</a>
+    <h1>কাস্টমার তালিকা</h1>
+    <p>সকল কাস্টমারের তথ্য</p>
+  </div>
+
+  <div class="summary-bar">
+    <div class="summary-pill">
+      <div class="summary-pill-label">মোট কাস্টমার</div>
+      <div class="summary-pill-value" id="stat-total">—</div>
+    </div>
+    <div class="summary-pill">
+      <div class="summary-pill-label">মোট বোতল জমা</div>
+      <div class="summary-pill-value" id="stat-bottles">—</div>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="search" placeholder="নাম দিয়ে খুঁজুন..." oninput="renderList()" />
+  </div>
+
+  <div class="add-btn-wrap">
+    <button class="btn-add" onclick="openModal(null)">+ নতুন কাস্টমার যোগ করুন</button>
+  </div>
+
+  <div class="list-wrap" id="customer-list">
+    <div class="loader">লোড হচ্ছে...</div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modal" onclick="backdropClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">নতুন কাস্টমার</div>
+      <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    </div>
+    <label>নাম</label>
+    <input type="text" id="f-name" placeholder="কাস্টমারের নাম" />
+    <label>ঠিকানা</label>
+    <input type="text" id="f-address" placeholder="বাড়ি / এলাকার নাম" />
+    <label>ফোন নম্বর</label>
+    <input type="tel" id="f-phone" placeholder="01XXXXXXXXX" inputmode="tel" />
+    <label>প্রতি পিস দাম (&#2547;)</label>
+    <input type="number" id="f-price" placeholder="যেমন: 35" min="1" inputmode="numeric" />
+    <label>বোতল সংখ্যা (জমা)</label>
+    <input type="number" id="f-bottles" placeholder="যেমন: 5" min="0" inputmode="numeric" />
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">বাতিল</button>
+      <button class="btn-save" onclick="saveCustomer()">&#10003; সংরক্ষণ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://ylmcotxwoxuyeheicyvu.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlsbWNvdHh3b3h1eWVoZWljeXZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1NTQ1NTMsImV4cCI6MjA5MTEzMDU1M30.nRrvU9k3inwAdYZhdiaFvS9t9j9iiMA7zdZ2bCBVACg';
+
+const h = {
+  'apikey': SUPABASE_KEY,
+  'Authorization': 'Bearer ' + SUPABASE_KEY,
+  'Content-Type': 'application/json',
+  'Prefer': 'return=representation'
+};
+
+async function db(path, method='GET', body=null) {
+  const opts = { method, headers: h };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(SUPABASE_URL + '/rest/v1/' + path, opts);
+  if (!r.ok) { const e = await r.text(); throw new Error(e); }
+  return r.status === 204 ? null : r.json();
+}
+
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+let allCustomers = [];
+let editingId = null;
+
+async function loadCustomers() {
+  try {
+    allCustomers = await db('customers?order=price_per_piece.desc&select=*');
+    document.getElementById('stat-total').textContent = allCustomers.length;
+    const totalBottles = allCustomers.reduce((s, c) => s + (c.bottles || 0), 0);
+    document.getElementById('stat-bottles').textContent = totalBottles;
+    renderList();
+  } catch(e) {
+    document.getElementById('customer-list').innerHTML = '<div class="empty">লোড সমস্যা হয়েছে</div>';
+  }
+}
+
+function renderList() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const list = q ? allCustomers.filter(c => c.name.toLowerCase().includes(q)) : allCustomers;
+  const el = document.getElementById('customer-list');
+
+  if (!list.length) {
+    el.innerHTML = q
+      ? '<div class="no-result">কোন কাস্টমার পাওয়া যায়নি</div>'
+      : '<div class="empty">কোন কাস্টমার নেই<br>উপরের বোতাম দিয়ে যোগ করুন</div>';
+    return;
+  }
+
+  el.innerHTML = list.map(c => {
+    const phone = (c.phone || '').trim();
+    const waNum = phone.startsWith('0') ? '88' + phone : phone;
+    const phoneParts = phone ? `
+      <a class="action-btn btn-call" href="tel:${phone}">&#128222; কল</a>
+      <a class="action-btn btn-wa" href="https://wa.me/${waNum}" target="_blank">&#128172; WhatsApp</a>` : '';
+    const safePhone = phone.replace(/'/g, "\\'");
+    const safeName = c.name.replace(/'/g, "\\'");
+
+    return `<div class="customer-card">
+      <div class="card-top">
+        <div>
+          <div class="card-name">${c.name}</div>
+          ${c.address ? `<div class="card-address">&#128205; ${c.address}</div>` : ''}
+        </div>
+        <div class="price-badge">${c.price_per_piece}&#2547;/পিস</div>
+      </div>
+      <div class="card-meta">
+        ${phone ? `<div class="meta-pill">&#128222; ${phone}</div>` : ''}
+        <div class="meta-pill">&#127977; ${c.bottles || 0} বোতল জমা</div>
+      </div>
+      <div class="card-actions">
+        ${phoneParts}
+        <button class="action-btn btn-edit" onclick="openModal('${c.id}')">&#9998; সম্পাদন</button>
+        <button class="action-btn btn-del" onclick="deleteCustomer('${c.id}','${safeName}')">&#128465;</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openModal(id) {
+  editingId = id;
+  if (id) {
+    const c = allCustomers.find(x => x.id === id);
+    document.getElementById('modal-title').textContent = 'কাস্টমার সম্পাদন';
+    document.getElementById('f-name').value = c.name || '';
+    document.getElementById('f-address').value = c.address || '';
+    document.getElementById('f-phone').value = c.phone || '';
+    document.getElementById('f-price').value = c.price_per_piece || '';
+    document.getElementById('f-bottles').value = c.bottles !== undefined ? c.bottles : '';
+  } else {
+    document.getElementById('modal-title').textContent = 'নতুন কাস্টমার';
+    ['f-name','f-address','f-phone','f-price','f-bottles'].forEach(id => document.getElementById(id).value = '');
+  }
+  document.getElementById('modal').classList.add('open');
+  setTimeout(() => document.getElementById('f-name').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  editingId = null;
+}
+
+function backdropClick(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+
+async function saveCustomer() {
+  const name = document.getElementById('f-name').value.trim();
+  const address = document.getElementById('f-address').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const price_per_piece = parseFloat(document.getElementById('f-price').value);
+  const bottles = parseInt(document.getElementById('f-bottles').value) || 0;
+
+  if (!name) { showToast('নাম লিখুন', true); return; }
+  if (!price_per_piece || price_per_piece < 1) { showToast('দাম লিখুন', true); return; }
+
+  const payload = { name, address, phone, price_per_piece, bottles };
+  try {
+    if (editingId) {
+      await db('customers?id=eq.' + editingId, 'PATCH', payload);
+      showToast(name + ' আপডেট হয়েছে ✓');
+    } else {
+      await db('customers', 'POST', payload);
+      showToast(name + ' যোগ হয়েছে ✓');
+    }
+    closeModal();
+    await loadCustomers();
+  } catch(e) { showToast('সমস্যা হয়েছে', true); }
+}
+
+async function deleteCustomer(id, name) {
+  if (!confirm(name + ' কে মুছে ফেলবেন?')) return;
+  try {
+    await db('customers?id=eq.' + id, 'DELETE');
+    showToast(name + ' মুছে গেছে');
+    await loadCustomers();
+  } catch(e) { showToast('সমস্যা হয়েছে', true); }
+}
+
+loadCustomers();
+</script>
+</body>
+</html>
