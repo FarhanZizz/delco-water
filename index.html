@@ -81,11 +81,8 @@
       .summary-card-value {
         font-size: 36px;
         font-weight: 700;
-        color: #c0392b;
-        margin-bottom: 4px;
-      }
-      .summary-card-value.clear {
         color: #0f6e56;
+        margin-bottom: 4px;
       }
       .summary-card-sub {
         font-size: 13px;
@@ -110,12 +107,12 @@
       .dealer-mini-amount {
         font-size: 14px;
         font-weight: 700;
-      }
-      .dealer-mini-amount.owed {
-        color: #c0392b;
-      }
-      .dealer-mini-amount.clear {
         color: #0f6e56;
+      }
+      .dealer-mini-zero {
+        font-size: 14px;
+        font-weight: 500;
+        color: #bbb;
       }
 
       .launcher {
@@ -189,6 +186,8 @@
       .loader-text {
         font-size: 13px;
         color: #aaa;
+        text-align: center;
+        padding: 8px 0;
       }
     </style>
   </head>
@@ -201,11 +200,11 @@
 
     <div class="summary-section">
       <div class="summary-card">
-        <div class="summary-card-label">মোট বাকি পাওনা (সব ডিলার)</div>
-        <div class="summary-card-value" id="total-outstanding">
-          লোড হচ্ছে...
+        <div class="summary-card-label" id="summary-label">
+          এই মাসের মোট পাওনা
         </div>
-        <div class="summary-card-sub" id="total-sub">সব সময়ের হিসাব</div>
+        <div class="summary-card-value" id="total-amount">লোড হচ্ছে...</div>
+        <div class="summary-card-sub" id="total-sub">সকল ডিলার মিলিয়ে</div>
         <div class="summary-divider"></div>
         <div id="dealer-breakdown">
           <div class="loader-text">লোড হচ্ছে...</div>
@@ -218,7 +217,7 @@
         <div class="btn-icon green">&#127978;</div>
         <div class="btn-text">
           <div class="btn-title">ডিলার হিসাব</div>
-          <div class="btn-sub">এন্ট্রি, রিপোর্ট ও পেমেন্ট</div>
+          <div class="btn-sub">এন্ট্রি, রিপোর্ট ও ডিলার</div>
         </div>
         <div class="btn-arrow">&#8250;</div>
       </a>
@@ -256,48 +255,76 @@
         return Number(n).toLocaleString("bn-BD");
       }
 
+      function currentMonthRange() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const last = new Date(y, now.getMonth() + 1, 0).getDate();
+        return { from: `${y}-${m}-01`, to: `${y}-${m}-${last}` };
+      }
+
+      function currentMonthLabel() {
+        const names = [
+          "জানুয়ারি",
+          "ফেব্রুয়ারি",
+          "মার্চ",
+          "এপ্রিল",
+          "মে",
+          "জুন",
+          "জুলাই",
+          "আগস্ট",
+          "সেপ্টেম্বর",
+          "অক্টোবর",
+          "নভেম্বর",
+          "ডিসেম্বর",
+        ];
+        const now = new Date();
+        return names[now.getMonth()] + " " + now.getFullYear();
+      }
+
       async function loadSummary() {
         try {
-          const [dealers, entries, payments] = await Promise.all([
+          const { from, to } = currentMonthRange();
+          const [dealers, entries] = await Promise.all([
             db("dealers?order=created_at.asc&select=*"),
-            db("entries?select=dealer_id,pieces"),
-            db("dealer_payments?select=dealer_id,amount"),
+            db(
+              `entries?date=gte.${from}&date=lte.${to}&select=dealer_id,pieces`,
+            ),
           ]);
-
-          let grandOutstanding = 0;
-          const dealerData = dealers
+          let grandTotal = 0;
+          const dealerTotals = dealers
             .map((d) => {
-              const earned = entries
+              const total = entries
                 .filter((e) => e.dealer_id === d.id)
                 .reduce((s, e) => s + e.pieces * d.price_per_piece, 0);
-              const paid = payments
-                .filter((p) => p.dealer_id === d.id)
-                .reduce((s, p) => s + p.amount, 0);
-              const owed = earned - paid;
-              grandOutstanding += owed;
-              return { ...d, earned, paid, owed };
+              grandTotal += total;
+              return { dealer: d, total };
             })
-            .sort((a, b) => b.owed - a.owed);
+            .sort((a, b) => b.total - a.total);
 
-          const rows = dealerData
-            .map(
-              (d) => `<div class="dealer-mini">
+          const rows = dealerTotals
+            .map(({ dealer: d, total }) => {
+              return `<div class="dealer-mini">
       <div class="dealer-mini-name">${d.name}</div>
-      <div class="dealer-mini-amount ${d.owed > 0 ? "owed" : "clear"}">${d.owed > 0 ? fmt(d.owed) + "৳" : "✓ পরিশোধিত"}</div>
-    </div>`,
-            )
+      ${
+        total > 0
+          ? `<div class="dealer-mini-amount">${fmt(total)}৳</div>`
+          : `<div class="dealer-mini-zero">কোন এন্ট্রি নেই</div>`
+      }
+      </div>`;
+            })
             .join("");
 
-          const totalEl = document.getElementById("total-outstanding");
-          totalEl.textContent = fmt(grandOutstanding) + "৳";
-          totalEl.className =
-            "summary-card-value" + (grandOutstanding <= 0 ? " clear" : "");
+          document.getElementById("summary-label").textContent =
+            currentMonthLabel() + " — মোট পাওনা";
+          document.getElementById("total-amount").textContent =
+            fmt(grandTotal) + "৳";
           document.getElementById("total-sub").textContent =
-            grandOutstanding > 0 ? "এখনো পাওয়া যায়নি" : "সব পরিশোধ হয়েছে ✓";
+            "সকল ডিলার মিলিয়ে";
           document.getElementById("dealer-breakdown").innerHTML =
             rows || '<div class="loader-text">কোন ডিলার নেই</div>';
         } catch (e) {
-          document.getElementById("total-outstanding").textContent = "—";
+          document.getElementById("total-amount").textContent = "—";
           document.getElementById("dealer-breakdown").innerHTML =
             '<div class="loader-text">লোড সমস্যা হয়েছে</div>';
         }
