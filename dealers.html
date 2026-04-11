@@ -269,17 +269,27 @@ async function loadReport() {
     const totalMoney = totalPieces * dealer.price_per_piece;
     const initials = dealer.name.charAt(0);
 
-    const rows = entries.length ? entries.map(e => {
-      const dt = new Date(e.date + 'T00:00:00');
+    // Group entries by date, merging pieces and collecting all ids
+    const grouped = {};
+    entries.forEach(e => {
+      if (!grouped[e.date]) grouped[e.date] = { pieces: 0, ids: [] };
+      grouped[e.date].pieces += e.pieces;
+      grouped[e.date].ids.push(e.id);
+    });
+
+    const rows = Object.keys(grouped).length ? Object.keys(grouped).sort().map(date => {
+      const { pieces, ids } = grouped[date];
+      const dt = new Date(date + 'T00:00:00');
       const dayStr = String(dt.getDate()).padStart(2,'0') + '/' + String(dt.getMonth()+1).padStart(2,'0');
-      return `<div class="entry-row" id="erow-${e.id}">
+      const idsJson = JSON.stringify(ids).replace(/"/g, '&quot;');
+      return `<div class="entry-row" id="erow-${ids[0]}">
         <span class="entry-date">${dayStr}</span>
         <div style="display:flex;align-items:center;gap:12px">
           <div style="text-align:right">
-            <div class="entry-pieces">${e.pieces} পিস</div>
-            <div class="entry-money">${fmt(e.pieces * dealer.price_per_piece)}৳</div>
+            <div class="entry-pieces">${pieces} পিস</div>
+            <div class="entry-money">${fmt(pieces * dealer.price_per_piece)}৳</div>
           </div>
-          <span class="entry-delete" onclick="deleteEntry('${e.id}')">&#10005;</span>
+          <span class="entry-delete" onclick="deleteEntries(${idsJson}, '${ids[0]}')">&#10005;</span>
         </div>
       </div>`;
     }).join('') : '<div class="empty">এই মাসে কোন এন্ট্রি নেই</div>';
@@ -315,10 +325,10 @@ async function loadReport() {
   } catch(e) { el.innerHTML = '<div class="empty">সমস্যা হয়েছে</div>'; }
 }
 
-async function deleteEntry(id) {
-  if (!confirm('এই এন্ট্রি মুছে ফেলবেন?')) return;
+async function deleteEntries(ids, rowId) {
+  if (!confirm('এই দিনের এন্ট্রি মুছে ফেলবেন?')) return;
   try {
-    await db('entries?id=eq.' + id, 'DELETE');
+    await db('entries?id=in.(' + ids.join(',') + ')', 'DELETE');
     showToast('এন্ট্রি মুছে গেছে');
     loadReport();
   } catch(e) { showToast('সমস্যা হয়েছে', true); }
