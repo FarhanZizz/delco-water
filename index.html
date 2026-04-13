@@ -122,7 +122,7 @@ async function loadSummary() {
       return `<div class="dealer-mini">
         <div class="dealer-mini-name">${d.name}</div>
         ${total > 0
-          ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#aaa;margin-top:1px">${fmt(pieces)} পিস</div></div>`
+          ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight: bold">${fmt(pieces)} পিস</div></div>`
           : `<div class="dealer-mini-zero">কোন এন্ট্রি নেই</div>`}
       </div>`;
     }).join('');
