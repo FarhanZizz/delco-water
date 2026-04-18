@@ -47,3 +47,16 @@ create table customers (
   bottles         integer     default 0,
   created_at      timestamptz default now()
 );
+
+
+-- ------------------------------------------------------------
+-- AMINUL DEPOSIT
+-- Aminul's deposit records.
+-- ------------------------------------------------------------
+create table aminul_deposit (
+  id         uuid        default gen_random_uuid() primary key,
+  type       text        not null,
+  amount     numeric     not null,
+  date       date        not null,
+  created_at timestamptz default now()
+);
