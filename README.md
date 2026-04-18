@@ -9,13 +9,14 @@ A simple, mobile-first web app built for a small water bottle business in Chatto
 ### 🏠 Home Screen
 
 - Shows current month's total earnings across all dealers combined
-- Per-dealer breakdown below the total
-- Two quick-access buttons to navigate the app
+- Per-dealer breakdown with piece count and money
+- Quick-access buttons to all sections of the app
 
 ### 🏪 Dealer Management (`dealers.html`)
 
 - Add and remove water dealers
 - Daily entry of pieces sold per dealer
+- Same-day entries are automatically merged in the report view
 - Monthly report per dealer showing total pieces, rate, and total money owed
 - Delete individual entries
 - Supports multiple dealers with different per-piece rates
@@ -26,8 +27,17 @@ A simple, mobile-first web app built for a small water bottle business in Chatto
 - Fields: name, address, phone number, price per piece, bottle deposit count
 - One-tap call button and WhatsApp button per customer
 - Search by name
-- Always sorted by price (highest first)
+- Always sorted by price descending (highest paying customer first)
 - Summary bar showing total customers and total bottles out in the field
+
+### 🔒 Aminul's Deposit (`deposit.html`)
+
+- Tracks security deposit taken from and returned to the employee Aminul
+- Big total shown at the top (net: taken minus given)
+- Two tabs — নেওয়া (taken) and দেওয়া (given)
+- Taken tab defaults to 100৳ per entry, editable
+- Month-based history view to keep things compact
+- Delete any entry with confirmation
 
 ---
 
@@ -39,7 +49,7 @@ A simple, mobile-first web app built for a small water bottle business in Chatto
 | Database | [Supabase](https://supabase.com) (PostgreSQL)  |
 | Hosting  | [Netlify](https://netlify.com) (drag and drop) |
 
-No frameworks, no build step, no dependencies. Three HTML files and a database.
+No frameworks, no build step, no dependencies. Four HTML files and a database.
 
 ---
 
@@ -50,6 +60,7 @@ delco-water/
 ├── index.html       # Home screen with monthly summary
 ├── dealers.html     # Dealer entry and reporting
 ├── customers.html   # Customer directory
+├── deposit.html     # Aminul's deposit tracking
 ├── schema.sql       # Supabase database schema
 └── README.md
 ```
@@ -69,7 +80,7 @@ delco-water/
 
 ### 2. Add your Supabase credentials
 
-In each of the three HTML files, find this block near the bottom and replace with your own values:
+In each of the HTML files, find this block near the bottom and replace with your own values:
 
 ```js
 const SUPABASE_URL = "https://your-project.supabase.co";
@@ -79,7 +90,7 @@ const SUPABASE_KEY = "your-anon-key";
 ### 3. Deploy to Netlify
 
 1. Go to [netlify.com/drop](https://netlify.com/drop)
-2. Drag and drop all three HTML files at once
+2. Drag and drop all four HTML files at once
 3. Done — you get a live URL instantly
 
 ---
@@ -88,11 +99,12 @@ const SUPABASE_KEY = "your-anon-key";
 
 See [`schema.sql`](./schema.sql) for the full schema. Summary:
 
-| Table       | Purpose                                         |
-| ----------- | ----------------------------------------------- |
-| `dealers`   | Dealer names and per-piece rates                |
-| `entries`   | Daily piece count entries per dealer            |
-| `customers` | Customer directory with contact and bottle info |
+| Table            | Purpose                                         |
+| ---------------- | ----------------------------------------------- |
+| `dealers`        | Dealer names and per-piece rates                |
+| `entries`        | Daily piece count entries per dealer            |
+| `customers`      | Customer directory with contact and bottle info |
+| `aminul_deposit` | Aminul's security deposit taken and given log   |
 
 ---
 
@@ -103,4 +115,6 @@ See [`schema.sql`](./schema.sql) for the full schema. Summary:
 - **No framework** — kept intentionally simple for easy maintenance
 - **Supabase over localStorage** — data needed to persist across devices and phone restarts reliably
 - **Netlify Drop** — zero-config deployment, no CLI or GitHub Actions needed
-- **Separate pages over tabs** — dealer tracking and customer management are distinct enough to warrant separate pages, keeping each screen simple and focused
+- **Separate pages over tabs** — each section is distinct enough to warrant its own page, keeping every screen focused and simple
+- **Month-based history views** — avoids long scrolling lists, shows only what's needed at a time
+- **Same-day entry merging** — duplicate entries on the same date are merged in the report view for cleaner reading
