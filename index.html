@@ -1,151 +1,472 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ডেলকো ওয়াটার</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f4f7f5; color: #1a1a1a; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ডেলকো ওয়াটার</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #f4f7f5;
+        color: #1a1a1a;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
 
-    .header { width: 100%; background: linear-gradient(135deg, #0f6e56 0%, #1d9e75 100%); color: #fff; padding: 32px 20px 28px; border-radius: 0 0 32px 32px; text-align: center; box-shadow: 0 4px 20px rgba(15,110,86,0.25); margin-bottom: 24px; }
-    .logo { width: 64px; height: 64px; background: rgba(255,255,255,0.2); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 14px; }
-    .header h1 { font-size: 26px; font-weight: 700; }
-    .header p { font-size: 14px; opacity: 0.8; margin-top: 5px; }
+      .header {
+        width: 100%;
+        background: linear-gradient(135deg, #0f6e56 0%, #1d9e75 100%);
+        color: #fff;
+        padding: 32px 20px 28px;
+        border-radius: 0 0 32px 32px;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(15, 110, 86, 0.25);
+        margin-bottom: 24px;
+      }
+      .logo {
+        width: 64px;
+        height: 64px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin: 0 auto 14px;
+      }
+      .header h1 {
+        font-size: 26px;
+        font-weight: 700;
+      }
+      .header p {
+        font-size: 14px;
+        opacity: 0.8;
+        margin-top: 5px;
+      }
 
-    .summary-section { width: 100%; max-width: 420px; padding: 0 20px; margin-bottom: 20px; }
-    .summary-card { background: #fff; border: 1px solid #e0ede8; border-radius: 20px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
-    .summary-card-label { font-size: 12px; color: #888; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
-    .summary-card-value { font-size: 36px; font-weight: 700; color: #0f6e56; margin-bottom: 4px; }
-    .summary-card-sub { font-size: 13px; color: #aaa; }
-    .summary-divider { height: 1px; background: #f0f0f0; margin: 14px 0; }
-    .dealer-mini { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
-    .dealer-mini-name { font-size: 14px; color: #555; font-weight: 500; }
-    .dealer-mini-amount { font-size: 14px; font-weight: 700; color: #0f6e56; }
-    .dealer-mini-zero { font-size: 14px; font-weight: 500; color: #bbb; }
+      .summary-section {
+        width: 100%;
+        max-width: 420px;
+        padding: 0 20px;
+        margin-bottom: 20px;
+      }
+      .summary-card {
+        background: #fff;
+        border: 1px solid #e0ede8;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+      }
+      .summary-card-label {
+        font-size: 12px;
+        color: #888;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 6px;
+      }
+      .summary-card-value {
+        font-size: 36px;
+        font-weight: 700;
+        color: #0f6e56;
+        margin-bottom: 4px;
+      }
+      .summary-card-sub {
+        font-size: 13px;
+        color: #aaa;
+      }
+      .summary-divider {
+        height: 1px;
+        background: #f0f0f0;
+        margin: 14px 0;
+      }
+      .dealer-mini {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+      }
+      .dealer-mini-name {
+        font-size: 14px;
+        color: #555;
+        font-weight: 500;
+      }
+      .dealer-mini-amount {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f6e56;
+      }
+      .dealer-mini-zero {
+        font-size: 14px;
+        font-weight: 500;
+        color: #bbb;
+      }
 
-    .launcher { width: 100%; max-width: 420px; padding: 0 20px; display: flex; flex-direction: column; gap: 14px; }
-    .launch-btn { display: flex; align-items: center; gap: 18px; background: #fff; border: 1.5px solid #e0ede8; border-radius: 20px; padding: 20px; cursor: pointer; text-decoration: none; color: #1a1a1a; box-shadow: 0 2px 12px rgba(0,0,0,0.05); transition: all 0.18s; }
-    .launch-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
-    .launch-btn:active { transform: scale(0.98); }
-    .btn-icon { width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
-    .btn-icon.green { background: #e8f5ef; }
-    .btn-icon.blue { background: #e8f0fb; }
-    .btn-text { flex: 1; }
-    .btn-title { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
-    .btn-sub { font-size: 13px; color: #777; }
-    .btn-arrow { font-size: 22px; color: #ccc; }
+      .launcher {
+        width: 100%;
+        max-width: 420px;
+        padding: 0 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .launch-btn {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        background: #fff;
+        border: 1.5px solid #e0ede8;
+        border-radius: 20px;
+        padding: 20px;
+        cursor: pointer;
+        text-decoration: none;
+        color: #1a1a1a;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        transition: all 0.18s;
+      }
+      .launch-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+      }
+      .launch-btn:active {
+        transform: scale(0.98);
+      }
+      .btn-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        flex-shrink: 0;
+      }
+      .btn-icon.green {
+        background: #e8f5ef;
+      }
+      .btn-icon.blue {
+        background: #e8f0fb;
+      }
+      .btn-text {
+        flex: 1;
+      }
+      .btn-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 3px;
+      }
+      .btn-sub {
+        font-size: 13px;
+        color: #777;
+      }
+      .btn-arrow {
+        font-size: 22px;
+        color: #ccc;
+      }
 
-    .footer { margin-top: 36px; font-size: 13px; color: #bbb; padding-bottom: 20px; }
-    .loader-text { font-size: 13px; color: #aaa; text-align: center; padding: 8px 0; }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <div class="logo">&#128167;</div>
-    <h1>ডেলকো ওয়াটার</h1>
-    <p>হিসাব ব্যবস্থাপনা</p>
-  </div>
-
-  <div class="summary-section">
-    <div class="summary-card">
-      <div class="summary-card-label" id="summary-label">এই মাসের মোট পাওনা</div>
-      <div class="summary-card-value" id="total-amount">লোড হচ্ছে...</div>
-      <div class="summary-card-sub" id="total-sub">সকল ডিলার মিলিয়ে</div>
-      <div class="summary-divider"></div>
-      <div id="dealer-breakdown"><div class="loader-text">লোড হচ্ছে...</div></div>
+      .footer {
+        margin-top: 36px;
+        font-size: 13px;
+        color: #bbb;
+        padding-bottom: 20px;
+      }
+      .loader-text {
+        font-size: 13px;
+        color: #aaa;
+        text-align: center;
+        padding: 8px 0;
+      }
+      .daily-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 20px;
+        width: 100%;
+        max-width: 420px;
+        padding: 0 20px;
+      }
+      .daily-card {
+        border-radius: 16px;
+        padding: 14px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      }
+      .daily-card-today {
+        background: #e8f5ef;
+        border: 1.5px solid #b5ddc9;
+      }
+      .daily-card-yest {
+        background: #f6f6f6;
+        border: 1.5px solid #e0e0e0;
+      }
+      .daily-card-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+      }
+      .daily-card-today .daily-card-label {
+        color: #085041;
+      }
+      .daily-card-yest .daily-card-label {
+        color: #999;
+      }
+      .daily-card-pieces {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .daily-card-today .daily-card-pieces {
+        color: #0f6e56;
+      }
+      .daily-card-yest .daily-card-pieces {
+        color: #888;
+      }
+      .daily-card-money {
+        font-size: 13px;
+        font-weight: 700;
+        margin-top: 4px;
+      }
+      .daily-card-today .daily-card-money {
+        color: #0f6e56;
+      }
+      .daily-card-yest .daily-card-money {
+        color: #aaa;
+      }
+      .daily-card-zero {
+        font-size: 13px;
+        margin-top: 4px;
+        color: #bbb;
+      }
+      .daily-card-zero {
+        font-size: 14px;
+        color: #ccc;
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="logo">&#128167;</div>
+      <h1>ডেলকো ওয়াটার</h1>
+      <p>হিসাব ব্যবস্থাপনা</p>
     </div>
-  </div>
 
-  <div class="launcher">
-    <a class="launch-btn" href="dealers.html">
-      <div class="btn-icon green">&#127978;</div>
-      <div class="btn-text">
-        <div class="btn-title">ডিলার হিসাব</div>
-        <div class="btn-sub">এন্ট্রি, রিপোর্ট ও ডিলার</div>
+    <div class="summary-section">
+      <div class="summary-card">
+        <div class="summary-card-label" id="summary-label">
+          এই মাসের মোট পাওনা
+        </div>
+        <div class="summary-card-value" id="total-amount">লোড হচ্ছে...</div>
+        <div class="summary-card-sub" id="total-sub">সকল ডিলার মিলিয়ে</div>
+        <div class="summary-divider"></div>
+        <div id="dealer-breakdown">
+          <div class="loader-text">লোড হচ্ছে...</div>
+        </div>
       </div>
-      <div class="btn-arrow">&#8250;</div>
-    </a>
-    <a class="launch-btn" href="deposit.html">
-      <div class="btn-icon" style="background:#fff4e0">&#128274;</div>
-      <div class="btn-text">
-        <div class="btn-title">আমিনুলের জমা</div>
-        <div class="btn-sub">নেওয়া ও দেওয়ার হিসাব</div>
+    </div>
+
+    <div class="daily-grid">
+      <div class="daily-card daily-card-today">
+        <div class="daily-card-label">আজকের বিক্রয়</div>
+        <div class="daily-card-pieces" id="today-pieces">লোড...</div>
+        <div class="daily-card-money" id="today-money"></div>
       </div>
-      <div class="btn-arrow">&#8250;</div>
-    </a>
-    <a class="launch-btn" href="customers.html">
-      <div class="btn-icon blue">&#128101;</div>
-      <div class="btn-text">
-        <div class="btn-title">কাস্টমার তালিকা</div>
-        <div class="btn-sub">নাম, ঠিকানা, ফোন ও বোতল</div>
+      <div class="daily-card daily-card-yest">
+        <div class="daily-card-label">গতকালের বিক্রয়</div>
+        <div class="daily-card-pieces" id="yest-pieces">লোড...</div>
+        <div class="daily-card-money" id="yest-money"></div>
       </div>
-      <div class="btn-arrow">&#8250;</div>
-    </a>
-  </div>
+    </div>
 
-  <div class="footer">ডেলকো ওয়াটার &copy; ২০২৫</div>
+    <div class="launcher">
+      <a class="launch-btn" href="dealers.html">
+        <div class="btn-icon green">&#127978;</div>
+        <div class="btn-text">
+          <div class="btn-title">ডিলার হিসাব</div>
+          <div class="btn-sub">এন্ট্রি, রিপোর্ট ও ডিলার</div>
+        </div>
+        <div class="btn-arrow">&#8250;</div>
+      </a>
+      <a class="launch-btn" href="deposit.html">
+        <div class="btn-icon" style="background: #fff4e0">&#128274;</div>
+        <div class="btn-text">
+          <div class="btn-title">আমিনুলের জমা</div>
+          <div class="btn-sub">নেওয়া ও দেওয়ার হিসাব</div>
+        </div>
+        <div class="btn-arrow">&#8250;</div>
+      </a>
+      <a class="launch-btn" href="customers.html">
+        <div class="btn-icon blue">&#128101;</div>
+        <div class="btn-text">
+          <div class="btn-title">কাস্টমার তালিকা</div>
+          <div class="btn-sub">নাম, ঠিকানা, ফোন ও বোতল</div>
+        </div>
+        <div class="btn-arrow">&#8250;</div>
+      </a>
+    </div>
 
-<script>
-const SUPABASE_URL = 'https://ylmcotxwoxuyeheicyvu.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlsbWNvdHh3b3h1eWVoZWljeXZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1NTQ1NTMsImV4cCI6MjA5MTEzMDU1M30.nRrvU9k3inwAdYZhdiaFvS9t9j9iiMA7zdZ2bCBVACg';
-const h = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' };
+    <div class="footer">ডেলকো ওয়াটার &copy; ২০২৫</div>
 
-async function db(path) {
-  const r = await fetch(SUPABASE_URL + '/rest/v1/' + path, { headers: h });
-  if (!r.ok) throw new Error(await r.text());
-  return r.json();
-}
+    <script>
+      const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
+      const SUPABASE_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlsbWNvdHh3b3h1eWVoZWljeXZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1NTQ1NTMsImV4cCI6MjA5MTEzMDU1M30.nRrvU9k3inwAdYZhdiaFvS9t9j9iiMA7zdZ2bCBVACg";
+      const h = {
+        apikey: SUPABASE_KEY,
+        Authorization: "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json",
+      };
 
-function fmt(n) { return Number(n).toLocaleString('bn-BD'); }
+      async function db(path) {
+        const r = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+          headers: h,
+        });
+        if (!r.ok) throw new Error(await r.text());
+        return r.json();
+      }
 
-function currentMonthRange() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const last = new Date(y, now.getMonth() + 1, 0).getDate();
-  return { from: `${y}-${m}-01`, to: `${y}-${m}-${last}` };
-}
+      function fmt(n) {
+        return Number(n).toLocaleString("bn-BD");
+      }
 
-function currentMonthLabel() {
-  const names = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
-  const now = new Date();
-  return names[now.getMonth()] + ' ' + now.getFullYear();
-}
+      function currentMonthRange() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const last = new Date(y, now.getMonth() + 1, 0).getDate();
+        return { from: `${y}-${m}-01`, to: `${y}-${m}-${last}` };
+      }
 
-async function loadSummary() {
-  try {
-    const { from, to } = currentMonthRange();
-    const [dealers, entries] = await Promise.all([
-      db('dealers?order=created_at.asc&select=*'),
-      db(`entries?date=gte.${from}&date=lte.${to}&select=dealer_id,pieces`)
-    ]);
+      function currentMonthLabel() {
+        const names = [
+          "জানুয়ারি",
+          "ফেব্রুয়ারি",
+          "মার্চ",
+          "এপ্রিল",
+          "মে",
+          "জুন",
+          "জুলাই",
+          "আগস্ট",
+          "সেপ্টেম্বর",
+          "অক্টোবর",
+          "নভেম্বর",
+          "ডিসেম্বর",
+        ];
+        const now = new Date();
+        return names[now.getMonth()] + " " + now.getFullYear();
+      }
 
-    let grandTotal = 0;
-    const rows = dealers.map(d => {
-      const dEntries = entries.filter(e => e.dealer_id === d.id);
-      const pieces = dEntries.reduce((s, e) => s + e.pieces, 0);
-      const total = pieces * d.price_per_piece;
-      grandTotal += total;
-      return `<div class="dealer-mini">
+      async function loadDaily() {
+        try {
+          const now = new Date();
+          function dateStr(d) {
+            return (
+              d.getFullYear() +
+              "-" +
+              String(d.getMonth() + 1).padStart(2, "0") +
+              "-" +
+              String(d.getDate()).padStart(2, "0")
+            );
+          }
+          const todayStr = dateStr(now);
+          const yest = new Date(now);
+          yest.setDate(yest.getDate() - 1);
+          const yestStr = dateStr(yest);
+          const [dealers, todayEntries, yestEntries] = await Promise.all([
+            db("dealers?select=id,price_per_piece"),
+            db("entries?date=eq." + todayStr + "&select=dealer_id,pieces"),
+            db("entries?date=eq." + yestStr + "&select=dealer_id,pieces"),
+          ]);
+          function calc(ents) {
+            let pieces = 0,
+              money = 0;
+            ents.forEach((e) => {
+              const d = dealers.find((x) => x.id === e.dealer_id);
+              pieces += e.pieces;
+              if (d) money += e.pieces * d.price_per_piece;
+            });
+            return { pieces, money };
+          }
+          const td = calc(todayEntries);
+          const yd = calc(yestEntries);
+          document.getElementById("today-pieces").textContent =
+            td.pieces > 0 ? fmt(td.pieces) + " পিস" : "০ পিস";
+          document.getElementById("today-money").textContent =
+            td.pieces > 0 ? fmt(td.money) + "৳" : "";
+          document.getElementById("today-money").className =
+            td.pieces > 0 ? "daily-card-money" : "daily-card-zero";
+          document.getElementById("yest-pieces").textContent =
+            yd.pieces > 0 ? fmt(yd.pieces) + " পিস" : "০ পিস";
+          document.getElementById("yest-money").textContent =
+            yd.pieces > 0 ? fmt(yd.money) + "৳" : "";
+          document.getElementById("yest-money").className =
+            yd.pieces > 0 ? "daily-card-money" : "daily-card-zero";
+        } catch (e) {
+          ["today-pieces", "yest-pieces"].forEach(
+            (id) => (document.getElementById(id).textContent = "—"),
+          );
+        }
+      }
+
+      async function loadSummary() {
+        try {
+          const { from, to } = currentMonthRange();
+          const [dealers, entries] = await Promise.all([
+            db("dealers?order=created_at.asc&select=*"),
+            db(
+              `entries?date=gte.${from}&date=lte.${to}&select=dealer_id,pieces`,
+            ),
+          ]);
+
+          let grandTotal = 0;
+          const rows = dealers
+            .map((d) => {
+              const dEntries = entries.filter((e) => e.dealer_id === d.id);
+              const pieces = dEntries.reduce((s, e) => s + e.pieces, 0);
+              const total = pieces * d.price_per_piece;
+              grandTotal += total;
+              return `<div class="dealer-mini">
         <div class="dealer-mini-name">${d.name}</div>
-        ${total > 0
-          ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight: bold">${fmt(pieces)} পিস</div></div>`
-          : `<div class="dealer-mini-zero">কোন এন্ট্রি নেই</div>`}
+        ${
+          total > 0
+            ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight: bold">${fmt(pieces)} পিস</div></div>`
+            : `<div class="dealer-mini-zero">কোন এন্ট্রি নেই</div>`
+        }
       </div>`;
-    }).join('');
+            })
+            .join("");
 
-    document.getElementById('summary-label').textContent = currentMonthLabel() + ' — মোট পাওনা';
-    document.getElementById('total-amount').textContent = fmt(grandTotal) + '৳';
-    document.getElementById('total-sub').textContent = 'সকল ডিলার মিলিয়ে';
-    document.getElementById('dealer-breakdown').innerHTML = rows || '<div class="loader-text">কোন ডিলার নেই</div>';
-  } catch(e) {
-    document.getElementById('total-amount').textContent = '—';
-    document.getElementById('dealer-breakdown').innerHTML = '<div class="loader-text">লোড সমস্যা হয়েছে</div>';
-  }
-}
+          document.getElementById("summary-label").textContent =
+            currentMonthLabel() + " — মোট পাওনা";
+          document.getElementById("total-amount").textContent =
+            fmt(grandTotal) + "৳";
+          document.getElementById("total-sub").textContent =
+            "সকল ডিলার মিলিয়ে";
+          document.getElementById("dealer-breakdown").innerHTML =
+            rows || '<div class="loader-text">কোন ডিলার নেই</div>';
+        } catch (e) {
+          document.getElementById("total-amount").textContent = "—";
+          document.getElementById("dealer-breakdown").innerHTML =
+            '<div class="loader-text">লোড সমস্যা হয়েছে</div>';
+        }
+      }
 
-loadSummary();
-</script>
-</body>
+      loadSummary();
+      loadDaily();
+    </script>
+  </body>
 </html>
