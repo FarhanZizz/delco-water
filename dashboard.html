@@ -624,7 +624,7 @@ async function loadMonthlyChart() {
   const monthKeys = [];
   for (let i = 5; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    labels.push(BN_MONTHS[d.getMonth()].slice(0,3));
+    labels.push(BN_MONTHS[d.getMonth()]);
     monthKeys.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
   }
 
