@@ -281,12 +281,12 @@
 
     <div class="daily-grid">
       <div class="daily-card daily-card-today">
-        <div class="daily-card-label">আজকের বিক্রয়</div>
+        <div class="daily-card-label">&#128197; আজকের বিক্রয়</div>
         <div class="daily-card-pieces" id="today-pieces">লোড...</div>
         <div class="daily-card-money" id="today-money"></div>
       </div>
       <div class="daily-card daily-card-yest">
-        <div class="daily-card-label">গতকালের বিক্রয়</div>
+        <div class="daily-card-label">&#9200; গতকালের বিক্রয়</div>
         <div class="daily-card-pieces" id="yest-pieces">লোড...</div>
         <div class="daily-card-money" id="yest-money"></div>
       </div>
@@ -321,6 +321,9 @@
 
     <div class="footer">ডেলকো ওয়াটার &copy; ২০২৫</div>
 
+    <script>
+      if (window.innerWidth >= 1024) window.location.replace("dashboard.html");
+    </script>
     <script>
       const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
       const SUPABASE_KEY =
