@@ -621,6 +621,107 @@
         background: #ddd;
         border-radius: 3px;
       }
+
+      /* ── HAMBURGER ── */
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        cursor: pointer;
+        padding: 6px;
+        border-radius: 8px;
+        transition: background 0.15s;
+        margin-right: 12px;
+      }
+      .hamburger:hover {
+        background: #f0f0f0;
+      }
+      .hamburger span {
+        display: block;
+        width: 22px;
+        height: 2px;
+        background: #555;
+        border-radius: 2px;
+        transition: all 0.25s;
+      }
+
+      /* ── SIDEBAR OVERLAY ── */
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 99;
+      }
+      .sidebar-overlay.open {
+        display: block;
+      }
+
+      /* ── TABLET (1024px–1279px) ── */
+      @media (max-width: 1024px) {
+        .sidebar {
+          transform: translateX(-100%);
+          transition: transform 0.25s ease;
+          z-index: 200;
+          width: 240px;
+        }
+        .sidebar.open {
+          transform: translateX(0);
+        }
+
+        .main {
+          margin-left: 0;
+        }
+
+        .hamburger {
+          display: flex;
+        }
+
+        .stat-row {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .three-col {
+          grid-template-columns: 1fr;
+        }
+
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+
+        .content {
+          padding: 20px 16px;
+        }
+
+        .topbar {
+          padding: 0 16px;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .form-grid-3 {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        table {
+          font-size: 12px;
+        }
+        th,
+        td {
+          padding: 9px 8px;
+        }
+      }
+
+      @media (max-width: 1100px) {
+        .stat-row {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+        }
+        .stat-box-value {
+          font-size: 22px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -654,13 +755,24 @@
           <span class="nav-item-icon">&#128274;</span> আমিনুলের জমা
         </div>
       </nav>
-      <div class="sidebar-footer">ডেলকো ওয়াটার &copy; ২০২৬</div>
+      <div class="sidebar-footer">ডেলকো ওয়াটার &copy; ২০২৫</div>
     </div>
+
+    <div
+      class="sidebar-overlay"
+      id="sidebar-overlay"
+      onclick="closeSidebar()"
+    ></div>
 
     <!-- MAIN -->
     <div class="main">
       <div class="topbar">
-        <div class="topbar-title" id="topbar-title">হোম ড্যাশবোর্ড</div>
+        <div style="display: flex; align-items: center">
+          <div class="hamburger" id="hamburger" onclick="toggleSidebar()">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="topbar-title" id="topbar-title">হোম ড্যাশবোর্ড</div>
+        </div>
         <div class="topbar-date" id="topbar-date"></div>
       </div>
 
@@ -1403,7 +1515,7 @@
             <td><span class="dealer-badge">${d ? d.name.charAt(0) : "?"}</span> ${d ? d.name : "অজানা"}</td>
             <td class="td-bold">${fmt(e.pieces)} পিস</td>
             <td class="td-green">${d ? fmt(e.pieces * d.price_per_piece) + "৳" : "—"}</td>
-            <td><span style="color:#63A192;cursor:pointer;padding:4px 8px;border-radius:6px;font-size:13px;transition:all 0.15s;" onmouseover="this.style.color='#c0392b';this.style.background='#fdecea'" onmouseout="this.style.color='#63A192';this.style.background='transparent'" onclick="deleteRecentEntry('${e.id}')">&#10005;</span></td>
+            <td><span style="color:#ddd;cursor:pointer;padding:4px 8px;border-radius:6px;font-size:13px;transition:all 0.15s" onmouseover="this.style.color='#c0392b';this.style.background='#fdecea'" onmouseout="this.style.color='#ddd';this.style.background='transparent'" onclick="deleteRecentEntry('${e.id}')">&#10005;</span></td>
           </tr>`;
                   })
                   .join("")
@@ -1961,6 +2073,25 @@
       }
 
       // ── INIT ───────────────────────────────────────────────
+      function toggleSidebar() {
+        const sidebar = document.querySelector(".sidebar");
+        const overlay = document.getElementById("sidebar-overlay");
+        sidebar.classList.toggle("open");
+        overlay.classList.toggle("open");
+      }
+
+      function closeSidebar() {
+        document.querySelector(".sidebar").classList.remove("open");
+        document.getElementById("sidebar-overlay").classList.remove("open");
+      }
+
+      // Close sidebar when nav item clicked on tablet
+      document.querySelectorAll(".nav-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          if (window.innerWidth < 1280) closeSidebar();
+        });
+      });
+
       (async function init() {
         const now = new Date();
         document.getElementById("topbar-date").textContent =
