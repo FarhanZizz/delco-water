@@ -743,6 +743,7 @@
                   <th>ডিলার</th>
                   <th>পিস</th>
                   <th>পাওনা</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody id="home-recent-entries">
@@ -1397,11 +1398,12 @@
                       String(dt.getMonth() + 1).padStart(2, "0") +
                       "/" +
                       dt.getFullYear();
-                    return `<tr>
+                    return `<tr id="recent-${e.id}">
             <td class="td-muted">${ds}</td>
             <td><span class="dealer-badge">${d ? d.name.charAt(0) : "?"}</span> ${d ? d.name : "অজানা"}</td>
             <td class="td-bold">${fmt(e.pieces)} পিস</td>
             <td class="td-green">${d ? fmt(e.pieces * d.price_per_piece) + "৳" : "—"}</td>
+            <td><span style="color:#63A192;cursor:pointer;padding:4px 8px;border-radius:6px;font-size:13px;transition:all 0.15s;" onmouseover="this.style.color='#c0392b';this.style.background='#fdecea'" onmouseout="this.style.color='#63A192';this.style.background='transparent'" onclick="deleteRecentEntry('${e.id}')">&#10005;</span></td>
           </tr>`;
                   })
                   .join("")
@@ -1650,6 +1652,18 @@
       </div>`;
         } catch (e) {
           el.innerHTML = '<div class="empty">সমস্যা হয়েছে</div>';
+        }
+      }
+
+      async function deleteRecentEntry(id) {
+        if (!confirm("এই এন্ট্রি মুছে ফেলবেন?")) return;
+        try {
+          await db("entries?id=eq." + id, "DELETE");
+          document.getElementById("recent-" + id)?.remove();
+          showToast("এন্ট্রি মুছে গেছে");
+          loadHome();
+        } catch (e) {
+          showToast("সমস্যা হয়েছে", true);
         }
       }
 
