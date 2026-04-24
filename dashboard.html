@@ -396,18 +396,6 @@
         border-color: #0f6e56;
       }
 
-      /* ── DEPOSIT TABS ── */
-      .dep-tab-taken {
-        background: #0f6e56 !important;
-        color: #fff !important;
-        border-color: #0f6e56 !important;
-      }
-      .dep-tab-given {
-        background: #c0392b !important;
-        color: #fff !important;
-        border-color: #c0392b !important;
-      }
-
       /* ── CUSTOMER CARD ── */
       .customer-row {
         display: flex;
@@ -558,51 +546,6 @@
         display: block;
         margin-bottom: 6px;
       }
-
-      /* ── DEPOSIT SECTION ── */
-      .deposit-total-big {
-        background: #fff8e6;
-        border: 1.5px solid #fcd4a0;
-        border-radius: 14px;
-        padding: 20px 24px;
-        margin-bottom: 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .deposit-total-label {
-        font-size: 13px;
-        color: #7a4a00;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 4px;
-      }
-      .deposit-total-value {
-        font-size: 36px;
-        font-weight: 700;
-        color: #c47000;
-      }
-
-      .month-total-taken {
-        background: #e8f5ef;
-        color: #0f6e56;
-        border-radius: 8px;
-        padding: 8px 12px;
-        font-size: 13px;
-        font-weight: 600;
-        margin-bottom: 10px;
-      }
-      .month-total-given {
-        background: #fdecea;
-        color: #c0392b;
-        border-radius: 8px;
-        padding: 8px 12px;
-        font-size: 13px;
-        font-weight: 600;
-        margin-bottom: 10px;
-      }
-
       .section-page {
         display: none;
       }
@@ -750,9 +693,6 @@
         <div class="nav-section-label">অন্যান্য</div>
         <div class="nav-item" onclick="showSection('customers')">
           <span class="nav-item-icon">&#128116;</span> কাস্টমার তালিকা
-        </div>
-        <div class="nav-item" onclick="showSection('deposit')">
-          <span class="nav-item-icon">&#128274;</span> আমিনুলের জমা
         </div>
       </nav>
       <div class="sidebar-footer">ডেলকো ওয়াটার &copy; ২০২৬</div>
@@ -1034,200 +974,6 @@
             </table>
           </div>
         </div>
-
-        <!-- ══ DEPOSIT ══ -->
-        <div class="section-page" id="section-deposit">
-          <div class="deposit-total-big">
-            <div>
-              <div class="deposit-total-label">বর্তমান মোট জমা</div>
-              <div class="deposit-total-value" id="dep-grand-total">লোড...</div>
-            </div>
-            <span style="font-size: 40px">&#128274;</span>
-          </div>
-          <div class="two-col">
-            <div class="panel">
-              <div class="panel-header">
-                <div class="panel-title" style="color: #0f6e56">
-                  &#8593; জমা নেওয়া
-                </div>
-              </div>
-              <div class="form-group" style="margin-bottom: 12px">
-                <label>তারিখ</label
-                ><input
-                  type="date"
-                  id="dep-taken-date"
-                  style="
-                    width: 100%;
-                    padding: 10px 12px;
-                    font-size: 14px;
-                    border: 1.5px solid #ddd;
-                    border-radius: 10px;
-                    background: #fafafa;
-                    outline: none;
-                    font-family: inherit;
-                  "
-                />
-              </div>
-              <div class="form-group" style="margin-bottom: 14px">
-                <label>পরিমাণ (৳)</label
-                ><input
-                  type="number"
-                  id="dep-taken-amount"
-                  value="100"
-                  min="1"
-                  style="
-                    width: 100%;
-                    padding: 10px 12px;
-                    font-size: 14px;
-                    border: 1.5px solid #ddd;
-                    border-radius: 10px;
-                    background: #fafafa;
-                    outline: none;
-                    font-family: inherit;
-                  "
-                />
-              </div>
-              <button
-                class="btn btn-primary btn-sm"
-                onclick="saveDeposit('taken')"
-                style="width: 100%"
-              >
-                &#10003; নেওয়া যোগ করুন
-              </button>
-              <div style="margin-top: 18px">
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    margin-bottom: 10px;
-                  "
-                >
-                  <div
-                    style="
-                      font-size: 12px;
-                      font-weight: 700;
-                      color: #888;
-                      text-transform: uppercase;
-                      letter-spacing: 0.5px;
-                    "
-                  >
-                    ইতিহাস
-                  </div>
-                  <select
-                    id="dep-taken-month"
-                    onchange="loadDepositEntries('taken')"
-                    style="
-                      padding: 5px 10px;
-                      font-size: 12px;
-                      border: 1px solid #ddd;
-                      border-radius: 8px;
-                      background: #fff;
-                      outline: none;
-                      font-family: inherit;
-                    "
-                  ></select>
-                </div>
-                <div id="dep-taken-list">
-                  <div class="loader">লোড হচ্ছে...</div>
-                </div>
-              </div>
-            </div>
-            <div class="panel">
-              <div class="panel-header">
-                <div class="panel-title" style="color: #c0392b">
-                  &#8595; জমা দেওয়া
-                </div>
-              </div>
-              <div class="form-group" style="margin-bottom: 12px">
-                <label>তারিখ</label
-                ><input
-                  type="date"
-                  id="dep-given-date"
-                  style="
-                    width: 100%;
-                    padding: 10px 12px;
-                    font-size: 14px;
-                    border: 1.5px solid #ddd;
-                    border-radius: 10px;
-                    background: #fafafa;
-                    outline: none;
-                    font-family: inherit;
-                  "
-                />
-              </div>
-              <div class="form-group" style="margin-bottom: 14px">
-                <label>পরিমাণ (৳)</label
-                ><input
-                  type="number"
-                  id="dep-given-amount"
-                  placeholder="০"
-                  min="1"
-                  style="
-                    width: 100%;
-                    padding: 10px 12px;
-                    font-size: 14px;
-                    border: 1.5px solid #ddd;
-                    border-radius: 10px;
-                    background: #fafafa;
-                    outline: none;
-                    font-family: inherit;
-                  "
-                />
-              </div>
-              <button
-                class="btn btn-danger btn-sm"
-                onclick="saveDeposit('given')"
-                style="
-                  width: 100%;
-                  background: #c0392b;
-                  color: #fff;
-                  border: none;
-                "
-              >
-                &#10003; দেওয়া যোগ করুন
-              </button>
-              <div style="margin-top: 18px">
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    margin-bottom: 10px;
-                  "
-                >
-                  <div
-                    style="
-                      font-size: 12px;
-                      font-weight: 700;
-                      color: #888;
-                      text-transform: uppercase;
-                      letter-spacing: 0.5px;
-                    "
-                  >
-                    ইতিহাস
-                  </div>
-                  <select
-                    id="dep-given-month"
-                    onchange="loadDepositEntries('given')"
-                    style="
-                      padding: 5px 10px;
-                      font-size: 12px;
-                      border: 1px solid #ddd;
-                      border-radius: 8px;
-                      background: #fff;
-                      outline: none;
-                      font-family: inherit;
-                    "
-                  ></select>
-                </div>
-                <div id="dep-given-list">
-                  <div class="loader">লোড হচ্ছে...</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
       <!-- /content -->
     </div>
@@ -1354,7 +1100,6 @@
         report: "ডিলার রিপোর্ট",
         "manage-dealers": "ডিলার ম্যানেজমেন্ট",
         customers: "কাস্টমার তালিকা",
-        deposit: "আমিনুলের জমা",
       };
 
       function showSection(name) {
@@ -1373,11 +1118,6 @@
           sectionTitles[name] || "";
         if (name === "home") loadHome();
         if (name === "customers") loadCustomers();
-        if (name === "deposit") {
-          loadDepositTotal();
-          loadDepositEntries("taken");
-          loadDepositEntries("given");
-        }
         if (name === "manage-dealers") renderDealersTable();
         if (name === "report") loadReport();
       }
@@ -1976,102 +1716,6 @@
         }
       }
 
-      // ── DEPOSIT ────────────────────────────────────────────
-      async function loadDepositTotal() {
-        try {
-          const all = await db("aminul_deposit?select=type,amount");
-          let total = 0;
-          all.forEach((r) => {
-            total += r.type === "taken" ? r.amount : -r.amount;
-          });
-          document.getElementById("dep-grand-total").textContent =
-            fmt(Math.max(0, total)) + "৳";
-        } catch (e) {
-          document.getElementById("dep-grand-total").textContent = "০৳";
-        }
-      }
-
-      async function loadDepositEntries(type) {
-        const el = document.getElementById("dep-" + type + "-list");
-        const month = document.getElementById("dep-" + type + "-month").value;
-        el.innerHTML = '<div class="loader">লোড হচ্ছে...</div>';
-        const { from, to } = monthRange(month);
-        try {
-          const rows = await db(
-            `aminul_deposit?type=eq.${type}&date=gte.${from}&date=lte.${to}&order=date.desc&select=*`,
-          );
-          if (!rows.length) {
-            el.innerHTML =
-              '<div class="empty" style="padding:16px">কোন এন্ট্রি নেই</div>';
-            return;
-          }
-          const monthTotal = rows.reduce((s, r) => s + r.amount, 0);
-          const sign = type === "taken" ? "+" : "-";
-          const cls =
-            type === "taken" ? "month-total-taken" : "month-total-given";
-          el.innerHTML =
-            `<div class="${cls}">এই মাসে ${sign}${fmt(monthTotal)}৳</div>` +
-            rows
-              .map((r) => {
-                const dt = new Date(r.date + "T00:00:00");
-                const ds =
-                  String(dt.getDate()).padStart(2, "0") +
-                  "/" +
-                  String(dt.getMonth() + 1).padStart(2, "0");
-                const color = type === "taken" ? "#0f6e56" : "#c0392b";
-                return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0f0">
-          <span style="font-size:13px;color:#777">${ds}</span>
-          <div style="display:flex;align-items:center;gap:8px">
-            <span style="font-size:14px;font-weight:700;color:${color}">${sign}${fmt(r.amount)}৳</span>
-            <span style="color:#ccc;cursor:pointer;font-size:13px;padding:3px 6px;border-radius:5px" onclick="deleteDeposit('${r.id}','${type}')">&#10005;</span>
-          </div>
-        </div>`;
-              })
-              .join("");
-        } catch (e) {
-          el.innerHTML =
-            '<div class="empty" style="padding:16px">সমস্যা হয়েছে</div>';
-        }
-      }
-
-      async function saveDeposit(type) {
-        const date = document.getElementById("dep-" + type + "-date").value;
-        const amount = parseFloat(
-          document.getElementById("dep-" + type + "-amount").value,
-        );
-        if (!date) {
-          showToast("তারিখ দিন", true);
-          return;
-        }
-        if (!amount || amount < 1) {
-          showToast("পরিমাণ দিন", true);
-          return;
-        }
-        try {
-          await db("aminul_deposit", "POST", { type, amount, date });
-          if (type === "taken")
-            document.getElementById("dep-taken-amount").value = "100";
-          else document.getElementById("dep-given-amount").value = "";
-          showToast("সংরক্ষিত হয়েছে ✓");
-          loadDepositTotal();
-          loadDepositEntries(type);
-        } catch (e) {
-          showToast("সমস্যা হয়েছে", true);
-        }
-      }
-
-      async function deleteDeposit(id, type) {
-        if (!confirm("এই এন্ট্রি মুছে ফেলবেন?")) return;
-        try {
-          await db("aminul_deposit?id=eq." + id, "DELETE");
-          showToast("মুছে গেছে");
-          loadDepositTotal();
-          loadDepositEntries(type);
-        } catch (e) {
-          showToast("সমস্যা হয়েছে", true);
-        }
-      }
-
       // ── INIT ───────────────────────────────────────────────
       function toggleSidebar() {
         const sidebar = document.querySelector(".sidebar");
@@ -2102,12 +1746,8 @@
           now.getFullYear();
 
         document.getElementById("e-date").value = todayStr();
-        document.getElementById("dep-taken-date").value = todayStr();
-        document.getElementById("dep-given-date").value = todayStr();
 
         populateMonthSelect("r-month");
-        populateMonthSelect("dep-taken-month");
-        populateMonthSelect("dep-given-month");
 
         await loadGlobalDealers();
         await loadHome();
