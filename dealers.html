@@ -181,7 +181,7 @@ async function loadDealers() {
 }
 
 function renderSelects() {
-  const opts = dealers.map(d => `<option value="${d.id}">${d.name} — ${d.price_per_piece}৳/pc</option>`).join('');
+  const opts = dealers.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
   document.getElementById('entry-dealer').innerHTML = dealers.length ? opts : '<option value="">No dealers</option>';
   document.getElementById('report-dealer').innerHTML = '<option value="">Select</option>' + dealers.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
 }
