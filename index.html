@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ডেলকো ওয়াটার</title>
+    <title>Delco Water</title>
     <style>
       *,
       *::before,
@@ -261,33 +261,33 @@
   <body>
     <div class="header">
       <div class="logo">&#128167;</div>
-      <h1>ডেলকো ওয়াটার</h1>
-      <p>হিসাব ব্যবস্থাপনা</p>
+      <h1>Delco Water</h1>
+      <p>Business Management</p>
     </div>
 
     <div class="summary-section">
       <div class="summary-card">
         <div class="summary-card-label" id="summary-label">
-          এই মাসের মোট পাওনা
+          এই Monthের Total Owed
         </div>
-        <div class="summary-card-value" id="total-amount">লোড হচ্ছে...</div>
-        <div class="summary-card-sub" id="total-sub">সকল ডিলার মিলিয়ে</div>
+        <div class="summary-card-value" id="total-amount">Loading...</div>
+        <div class="summary-card-sub" id="total-sub">All Dealers Combined</div>
         <div class="summary-divider"></div>
         <div id="dealer-breakdown">
-          <div class="loader-text">লোড হচ্ছে...</div>
+          <div class="loader-text">Loading...</div>
         </div>
       </div>
     </div>
 
     <div class="daily-grid">
       <div class="daily-card daily-card-today">
-        <div class="daily-card-label">&#128197; আজকের বিক্রয়</div>
-        <div class="daily-card-pieces" id="today-pieces">লোড...</div>
+        <div class="daily-card-label">&#128197; Today's Sales</div>
+        <div class="daily-card-pieces" id="today-pieces">Loading...</div>
         <div class="daily-card-money" id="today-money"></div>
       </div>
       <div class="daily-card daily-card-yest">
-        <div class="daily-card-label">&#9200; গতকালের বিক্রয়</div>
-        <div class="daily-card-pieces" id="yest-pieces">লোড...</div>
+        <div class="daily-card-label">&#9200; Yesterday's Sales</div>
+        <div class="daily-card-pieces" id="yest-pieces">Loading...</div>
         <div class="daily-card-money" id="yest-money"></div>
       </div>
     </div>
@@ -296,22 +296,22 @@
       <a class="launch-btn" href="dealers.html">
         <div class="btn-icon green">&#127978;</div>
         <div class="btn-text">
-          <div class="btn-title">ডিলার হিসাব</div>
-          <div class="btn-sub">এন্ট্রি, রিপোর্ট ও ডিলার</div>
+          <div class="btn-title">Dealer Accounts</div>
+          <div class="btn-sub">Entry, Report & Dealers</div>
         </div>
         <div class="btn-arrow">&#8250;</div>
       </a>
       <a class="launch-btn" href="customers.html">
         <div class="btn-icon blue">&#128101;</div>
         <div class="btn-text">
-          <div class="btn-title">কাস্টমার তালিকা</div>
-          <div class="btn-sub">নাম, ঠিকানা, ফোন ও বোতল</div>
+          <div class="btn-title">Customer List</div>
+          <div class="btn-sub">Name, Address, ফোন ও Bottles</div>
         </div>
         <div class="btn-arrow">&#8250;</div>
       </a>
     </div>
 
-    <div class="footer">ডেলকো ওয়াটার &copy; ২০২৬</div>
+    <div class="footer">Delco Water &copy; ২০২৬</div>
 
     <script>
       if (window.innerWidth >= 1024) window.location.replace("dashboard.html");
@@ -335,7 +335,7 @@
       }
 
       function fmt(n) {
-        return Number(n).toLocaleString("bn-BD");
+        return Number(n).toLocaleString("en-BD");
       }
 
       function currentMonthRange() {
@@ -348,18 +348,18 @@
 
       function currentMonthLabel() {
         const names = [
-          "জানুয়ারি",
-          "ফেব্রুয়ারি",
-          "মার্চ",
-          "এপ্রিল",
-          "মে",
-          "জুন",
-          "জুলাই",
-          "আগস্ট",
-          "সেপ্টেম্বর",
-          "অক্টোবর",
-          "নভেম্বর",
-          "ডিসেম্বর",
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June",
+          "July",
+          "August",
+          "September",
+          "October",
+          "November",
+          "December",
         ];
         const now = new Date();
         return names[now.getMonth()] + " " + now.getFullYear();
@@ -399,13 +399,13 @@
           const td = calc(todayEntries);
           const yd = calc(yestEntries);
           document.getElementById("today-pieces").textContent =
-            td.pieces > 0 ? fmt(td.pieces) + " পিস" : "০ পিস";
+            td.pieces > 0 ? fmt(td.pieces) + " pcs" : "০ pcs";
           document.getElementById("today-money").textContent =
             td.pieces > 0 ? fmt(td.money) + "৳" : "";
           document.getElementById("today-money").className =
             td.pieces > 0 ? "daily-card-money" : "daily-card-zero";
           document.getElementById("yest-pieces").textContent =
-            yd.pieces > 0 ? fmt(yd.pieces) + " পিস" : "০ পিস";
+            yd.pieces > 0 ? fmt(yd.pieces) + " pcs" : "০ pcs";
           document.getElementById("yest-money").textContent =
             yd.pieces > 0 ? fmt(yd.money) + "৳" : "";
           document.getElementById("yest-money").className =
@@ -438,25 +438,25 @@
         <div class="dealer-mini-name">${d.name}</div>
         ${
           total > 0
-            ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight: bold">${fmt(pieces)} পিস</div></div>`
-            : `<div class="dealer-mini-zero">কোন এন্ট্রি নেই</div>`
+            ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight: bold">${fmt(pieces)} pcs</div></div>`
+            : `<div class="dealer-mini-zero">No entries</div>`
         }
       </div>`;
             })
             .join("");
 
           document.getElementById("summary-label").textContent =
-            currentMonthLabel() + " — মোট পাওনা";
+            currentMonthLabel() + " — Total Earnings";
           document.getElementById("total-amount").textContent =
             fmt(grandTotal) + "৳";
           document.getElementById("total-sub").textContent =
-            "সকল ডিলার মিলিয়ে";
+            "All Dealers Combined";
           document.getElementById("dealer-breakdown").innerHTML =
-            rows || '<div class="loader-text">কোন ডিলার নেই</div>';
+            rows || '<div class="loader-text">No dealers</div>';
         } catch (e) {
           document.getElementById("total-amount").textContent = "—";
           document.getElementById("dealer-breakdown").innerHTML =
-            '<div class="loader-text">লোড সমস্যা হয়েছে</div>';
+            '<div class="loader-text">লোড Something went wrong</div>';
         }
       }
 
