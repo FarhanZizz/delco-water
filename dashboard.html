@@ -1279,12 +1279,8 @@
         const labels = dealerData.map((d) => d.name);
         const data = dealerData.map((d) => d.money);
         const colors = [
-          
-          
-          
-         
-          "#1F305E",
-          "#e6a817",
+          "#83b2d0",
+          "#b8a7c9",
         ];
 
         function getColorForDealer(name) {
@@ -1295,10 +1291,12 @@
             yousuf: "#f2e6b1",
           };
 
-          const key = name.trim().toLowerCase();
+          const key = (name || "").trim().toLowerCase();
           if (dealerColors[key]) return dealerColors[key];
 
-          const hash = name.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
+          if (!key) return "#cccccc";
+
+          const hash = key.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
           return colors[hash % colors.length];
         }
 
