@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>কাস্টমার তালিকা — ডেলকো ওয়াটার</title>
+    <title>Customer List — Delco Water</title>
     <style>
       *,
       *::before,
@@ -385,18 +385,18 @@
   <body>
     <div class="app">
       <div class="header">
-        <a href="index.html">&#8249; হোম</a>
-        <h1>কাস্টমার তালিকা</h1>
-        <p>সকল কাস্টমারের তথ্য</p>
+        <a href="index.html">&#8249; Home</a>
+        <h1>Customer List</h1>
+        <p>All Customer Information</p>
       </div>
 
       <div class="summary-bar">
         <div class="summary-pill">
-          <div class="summary-pill-label">মোট কাস্টমার</div>
+          <div class="summary-pill-label">Total Customers</div>
           <div class="summary-pill-value" id="stat-total">—</div>
         </div>
         <div class="summary-pill">
-          <div class="summary-pill-label">মোট বোতল জমা</div>
+          <div class="summary-pill-label">Total Bottles Deposited</div>
           <div class="summary-pill-value" id="stat-bottles">—</div>
         </div>
       </div>
@@ -406,19 +406,19 @@
         <input
           type="text"
           id="search"
-          placeholder="নাম দিয়ে খুঁজুন..."
+          placeholder="Search by name..."
           oninput="renderList()"
         />
       </div>
 
       <div class="add-btn-wrap">
         <button class="btn-add" onclick="openModal(null)">
-          + নতুন কাস্টমার যোগ করুন
+          + Add New Customer
         </button>
       </div>
 
       <div class="list-wrap" id="customer-list">
-        <div class="loader">লোড হচ্ছে...</div>
+        <div class="loader">Loading...</div>
       </div>
     </div>
 
@@ -426,40 +426,40 @@
     <div class="modal-backdrop" id="modal" onclick="backdropClick(event)">
       <div class="modal">
         <div class="modal-header">
-          <div class="modal-title" id="modal-title">নতুন কাস্টমার</div>
+          <div class="modal-title" id="modal-title">New Customer</div>
           <button class="modal-close" onclick="closeModal()">&#10005;</button>
         </div>
-        <label>নাম</label>
-        <input type="text" id="f-name" placeholder="কাস্টমারের নাম" />
-        <label>ঠিকানা</label>
-        <input type="text" id="f-address" placeholder="বাড়ি / এলাকার নাম" />
-        <label>ফোন নম্বর</label>
+        <label>Name</label>
+        <input type="text" id="f-name" placeholder="Customer Name" />
+        <label>Address</label>
+        <input type="text" id="f-address" placeholder="Address" />
+        <label>Phone Number</label>
         <input
           type="tel"
           id="f-phone"
           placeholder="01XXXXXXXXX"
           inputmode="tel"
         />
-        <label>প্রতি পিস দাম (&#2547;)</label>
+        <label>Price Per Piece (&#2547;)</label>
         <input
           type="number"
           id="f-price"
-          placeholder="যেমন: 35"
+          placeholder="e.g. 35"
           min="1"
           inputmode="numeric"
         />
-        <label>বোতল সংখ্যা (জমা)</label>
+        <label>Bottle Count (Deposit)</label>
         <input
           type="number"
           id="f-bottles"
-          placeholder="যেমন: 5"
+          placeholder="e.g. 5"
           min="0"
           inputmode="numeric"
         />
         <div class="modal-actions">
-          <button class="btn-cancel" onclick="closeModal()">বাতিল</button>
+          <button class="btn-cancel" onclick="closeModal()">Cancel</button>
           <button class="btn-save" onclick="saveCustomer()">
-            &#10003; সংরক্ষণ
+            &#10003; Save
           </button>
         </div>
       </div>
@@ -515,7 +515,7 @@
           renderList();
         } catch (e) {
           document.getElementById("customer-list").innerHTML =
-            '<div class="empty">লোড সমস্যা হয়েছে</div>';
+            '<div class="empty">Something went wrong</div>';
         }
       }
 
@@ -528,8 +528,8 @@
 
         if (!list.length) {
           el.innerHTML = q
-            ? '<div class="no-result">কোন কাস্টমার পাওয়া যায়নি</div>'
-            : '<div class="empty">কোন কাস্টমার নেই<br>উপরের বোতাম দিয়ে যোগ করুন</div>';
+            ? '<div class="no-result">No customers found</div>'
+            : '<div class="empty">No customers found<br>Add one above</div>';
           return;
         }
 
@@ -551,11 +551,11 @@
           <div class="card-name">${c.name}</div>
           ${c.address ? `<div class="card-address">&#128205; ${c.address}</div>` : ""}
         </div>
-        <div class="price-badge">${c.price_per_piece}&#2547;/পিস</div>
+        <div class="price-badge">${c.price_per_piece}&#2547;/pcs</div>
       </div>
       <div class="card-meta">
         ${phone ? `<div class="meta-pill">&#128222; ${phone}</div>` : ""}
-        <div class="meta-pill">&#127977; ${c.bottles || 0} বোতল জমা</div>
+        <div class="meta-pill">&#127977; ${c.bottles || 0} bottles deposited</div>
       </div>
       <div class="card-actions">
         ${phoneParts}
@@ -572,7 +572,7 @@
         if (id) {
           const c = allCustomers.find((x) => x.id === id);
           document.getElementById("modal-title").textContent =
-            "কাস্টমার সম্পাদন";
+            "Customers Edit";
           document.getElementById("f-name").value = c.name || "";
           document.getElementById("f-address").value = c.address || "";
           document.getElementById("f-phone").value = c.phone || "";
@@ -580,7 +580,7 @@
           document.getElementById("f-bottles").value =
             c.bottles !== undefined ? c.bottles : "";
         } else {
-          document.getElementById("modal-title").textContent = "নতুন কাস্টমার";
+          document.getElementById("modal-title").textContent = "New Customer";
           ["f-name", "f-address", "f-phone", "f-price", "f-bottles"].forEach(
             (id) => (document.getElementById(id).value = ""),
           );
@@ -609,11 +609,11 @@
           parseInt(document.getElementById("f-bottles").value) || 0;
 
         if (!name) {
-          showToast("নাম লিখুন", true);
+          showToast("Enter customer name", true);
           return;
         }
         if (!price_per_piece || price_per_piece < 1) {
-          showToast("দাম লিখুন", true);
+          showToast("Enter valid price", true);
           return;
         }
 
@@ -621,26 +621,26 @@
         try {
           if (editingId) {
             await db("customers?id=eq." + editingId, "PATCH", payload);
-            showToast(name + " আপডেট হয়েছে ✓");
+            showToast(name + " updated ✓");
           } else {
             await db("customers", "POST", payload);
-            showToast(name + " যোগ হয়েছে ✓");
+            showToast(name + " added ✓");
           }
           closeModal();
           await loadCustomers();
         } catch (e) {
-          showToast("সমস্যা হয়েছে", true);
+          showToast("Something went wrong", true);
         }
       }
 
       async function deleteCustomer(id, name) {
-        if (!confirm(name + " কে মুছে ফেলবেন?")) return;
+        if (!confirm(name + "?\nAre you sure?")) return;
         try {
           await db("customers?id=eq." + id, "DELETE");
-          showToast(name + " মুছে গেছে");
+          showToast(name + " deleted");
           await loadCustomers();
         } catch (e) {
-          showToast("সমস্যা হয়েছে", true);
+          showToast("Something went wrong", true);
         }
       }
 
