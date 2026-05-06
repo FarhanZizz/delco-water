@@ -1279,13 +1279,28 @@
         const labels = dealerData.map((d) => d.name);
         const data = dealerData.map((d) => d.money);
         const colors = [
-          "#c30f16",
-          "#1d9e75",
-          "#fdd808",
-          "#0000ff",
+          
+          
+          
+         
           "#1F305E",
           "#e6a817",
         ];
+
+        function getColorForDealer(name) {
+          const dealerColors = {
+            razzak: "#dc8580",
+            sardar: "#95dab6",
+            mohin:  "#7f87b2",
+            yousuf: "#f2e6b1",
+          };
+
+          const key = name.trim().toLowerCase();
+          if (dealerColors[key]) return dealerColors[key];
+
+          const hash = name.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
+          return colors[hash % colors.length];
+        }
 
         if (pieChart) pieChart.destroy();
         const ctx = document.getElementById("chart-pie").getContext("2d");
@@ -1302,10 +1317,10 @@
             datasets: [
               {
                 data,
-                backgroundColor: colors.slice(0, labels.length),
+                backgroundColor: labels.map(getColorForDealer),
                 borderWidth: 2,
                 borderColor: "#fff",
-                hoverOffset: 6,
+                hoverOffset: 8,
               },
             ],
           },
