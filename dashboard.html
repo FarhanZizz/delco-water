@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ডেলকো ওয়াটার — ড্যাশবোর্ড</title>
+    <title>Delco Water — Dashboard</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <style>
       *,
@@ -672,30 +672,30 @@
     <div class="sidebar">
       <div class="sidebar-brand">
         <div class="sidebar-brand-logo">&#128167;</div>
-        <h1>ডেলকো ওয়াটার</h1>
-        <p>ব্যবসায়িক ড্যাশবোর্ড</p>
+        <h1>Delco Water</h1>
+        <p>Business Dashboard</p>
       </div>
       <nav class="sidebar-nav">
-        <div class="nav-section-label">প্রধান</div>
+        <div class="nav-section-label">Main</div>
         <div class="nav-item active" onclick="showSection('home')">
-          <span class="nav-item-icon">&#127968;</span> হোম
+          <span class="nav-item-icon">&#127968;</span> Home
         </div>
-        <div class="nav-section-label">ডিলার</div>
+        <div class="nav-section-label">Dealer</div>
         <div class="nav-item" onclick="showSection('entry')">
-          <span class="nav-item-icon">&#128221;</span> এন্ট্রি
+          <span class="nav-item-icon">&#128221;</span> Entry
         </div>
         <div class="nav-item" onclick="showSection('report')">
-          <span class="nav-item-icon">&#128202;</span> রিপোর্ট
+          <span class="nav-item-icon">&#128202;</span> Report
         </div>
         <div class="nav-item" onclick="showSection('manage-dealers')">
-          <span class="nav-item-icon">&#128101;</span> ডিলার ম্যানেজ
+          <span class="nav-item-icon">&#128101;</span> Dealer Management
         </div>
-        <div class="nav-section-label">অন্যান্য</div>
+        <div class="nav-section-label">Other</div>
         <div class="nav-item" onclick="showSection('customers')">
-          <span class="nav-item-icon">&#128116;</span> কাস্টমার তালিকা
+          <span class="nav-item-icon">&#128116;</span> Customer List
         </div>
       </nav>
-      <div class="sidebar-footer">ডেলকো ওয়াটার &copy; ২০২৬</div>
+      <div class="sidebar-footer">Delco Water &copy; 2026</div>
     </div>
 
     <div
@@ -711,7 +711,7 @@
           <div class="hamburger" id="hamburger" onclick="toggleSidebar()">
             <span></span><span></span><span></span>
           </div>
-          <div class="topbar-title" id="topbar-title">হোম ড্যাশবোর্ড</div>
+          <div class="topbar-title" id="topbar-title">Dashboard</div>
         </div>
         <div class="topbar-date" id="topbar-date"></div>
       </div>
@@ -721,23 +721,23 @@
         <div class="section-page active" id="section-home">
           <div class="stat-row" id="home-stats">
             <div class="stat-box green">
-              <div class="stat-box-label">এই মাসের মোট পাওনা</div>
-              <div class="stat-box-value" id="h-month-total">লোড...</div>
+              <div class="stat-box-label">This Month's Total</div>
+              <div class="stat-box-value" id="h-month-total">Loading...</div>
               <div class="stat-box-sub" id="h-month-label"></div>
             </div>
             <div class="stat-box">
-              <div class="stat-box-label">আজকের বিক্রয়</div>
-              <div class="stat-box-value" id="h-today-pieces">—</div>
+              <div class="stat-box-label">Today's Sales</div>
+              <div class="stat-box-value" id="h-today-pieces">Loading...</div>
               <div class="stat-box-sub" id="h-today-money"></div>
             </div>
             <div class="stat-box">
-              <div class="stat-box-label">গতকালের বিক্রয়</div>
-              <div class="stat-box-value" id="h-yest-pieces">—</div>
+              <div class="stat-box-label">Yesterday's Sales</div>
+              <div class="stat-box-value" id="h-yest-pieces">Loading...</div>
               <div class="stat-box-sub" id="h-yest-money"></div>
             </div>
             <div class="stat-box">
-              <div class="stat-box-label">মোট কাস্টমার</div>
-              <div class="stat-box-value" id="h-customers">—</div>
+              <div class="stat-box-label">Total Customers</div>
+              <div class="stat-box-value" id="h-customers">Loading...</div>
               <div class="stat-box-sub" id="h-bottles"></div>
             </div>
           </div>
@@ -745,15 +745,15 @@
           <div class="three-col">
             <div class="panel">
               <div class="panel-header">
-                <div class="panel-title">মাসিক আয় (গত ৬ মাস)</div>
-                <div class="panel-sub">সকল ডিলার মিলিয়ে</div>
+                <div class="panel-title">Monthly Earnings (Last 6 Months)</div>
+                <div class="panel-sub">All Dealers Combined</div>
               </div>
               <canvas id="chart-monthly" height="180"></canvas>
             </div>
             <div style="display: flex; flex-direction: column; gap: 20px">
               <div class="panel">
                 <div class="panel-header">
-                  <div class="panel-title">এই মাসের ডিলার শেয়ার</div>
+                  <div class="panel-title">Monthly Sales Breakdown</div>
                   <div class="panel-sub" id="pie-month-label"></div>
                 </div>
                 <div
@@ -774,10 +774,10 @@
               </div>
               <div class="panel">
                 <div class="panel-header">
-                  <div class="panel-title">এই মাসের ডিলার তুলনা</div>
+                  <div class="panel-title">Monthly Dealer Comparison</div>
                 </div>
                 <div id="home-dealer-breakdown">
-                  <div class="loader">লোড হচ্ছে...</div>
+                  <div class="loader">Loading...</div>
                 </div>
               </div>
             </div>
@@ -785,22 +785,22 @@
 
           <div class="panel">
             <div class="panel-header">
-              <div class="panel-title">সাম্প্রতিক এন্ট্রি</div>
-              <div class="panel-sub">সর্বশেষ ১৫টি</div>
+              <div class="panel-title">Recent Entries</div>
+              <div class="panel-sub">Latest 15</div>
             </div>
             <table>
               <thead>
                 <tr>
-                  <th>তারিখ</th>
-                  <th>ডিলার</th>
-                  <th>পিস</th>
-                  <th>পাওনা</th>
+                  <th>Date</th>
+                  <th>Dealer</th>
+                  <th>pcs</th>
+                  <th>Owed</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody id="home-recent-entries">
                 <tr>
-                  <td colspan="4" class="loader">লোড হচ্ছে...</td>
+                  <td colspan="4" class="loader">Loading...</td>
                 </tr>
               </tbody>
             </table>
@@ -811,24 +811,24 @@
         <div class="section-page" id="section-entry">
           <div class="panel" style="max-width: 540px">
             <div class="panel-title" style="margin-bottom: 20px">
-              নতুন এন্ট্রি যোগ করুন
+              Add New Entry
             </div>
             <div class="form-grid-3">
               <div class="form-group">
-                <label>ডিলার</label>
+                <label>Dealer</label>
                 <select id="e-dealer"></select>
               </div>
               <div class="form-group">
-                <label>তারিখ</label>
+                <label>Date</label>
                 <input type="date" id="e-date" />
               </div>
               <div class="form-group">
-                <label>পিস সংখ্যা</label>
-                <input type="number" id="e-pieces" placeholder="০" min="1" />
+                <label>Piece Count</label>
+                <input type="number" id="e-pieces" placeholder="0" min="1" />
               </div>
             </div>
             <button class="btn btn-primary" onclick="saveEntry()">
-              &#10003; সংরক্ষণ করুন
+              &#10003; Save Entry
             </button>
           </div>
         </div>
@@ -838,17 +838,17 @@
           <div class="panel" style="margin-bottom: 20px">
             <div class="form-grid" style="margin-bottom: 0">
               <div class="form-group">
-                <label>ডিলার</label>
+                <label>Dealer</label>
                 <select id="r-dealer" onchange="loadReport()"></select>
               </div>
               <div class="form-group">
-                <label>মাস</label>
+                <label>Month</label>
                 <select id="r-month" onchange="loadReport()"></select>
               </div>
             </div>
           </div>
           <div id="report-output">
-            <div class="empty">ডিলার ও মাস বেছে নিন</div>
+            <div class="empty">Select Dealer and Month</div>
           </div>
         </div>
 
@@ -857,14 +857,14 @@
           <div class="two-col">
             <div class="panel">
               <div class="panel-title" style="margin-bottom: 18px">
-                নতুন ডিলার যোগ করুন
+                Add New Dealer
               </div>
               <div class="form-group" style="margin-bottom: 14px">
-                <label>নাম</label>
+                <label>Name</label>
                 <input
                   type="text"
                   id="nd-name"
-                  placeholder="যেমন: করিম"
+                  placeholder="e.g. Karim"
                   style="
                     width: 100%;
                     padding: 10px 12px;
@@ -878,11 +878,11 @@
                 />
               </div>
               <div class="form-group" style="margin-bottom: 16px">
-                <label>প্রতি পিস দাম (৳)</label>
+                <label>Per Piece Price (৳)</label>
                 <input
                   type="number"
                   id="nd-price"
-                  placeholder="যেমন: 12"
+                  placeholder="e.g. 12"
                   min="1"
                   style="
                     width: 100%;
@@ -897,15 +897,15 @@
                 />
               </div>
               <button class="btn btn-primary" onclick="addDealer()">
-                + ডিলার যোগ করুন
+                + Add Dealer
               </button>
             </div>
             <div class="panel">
               <div class="panel-title" style="margin-bottom: 18px">
-                বর্তমান ডিলারগণ
+                Current Dealers
               </div>
               <div id="dealers-table">
-                <div class="loader">লোড হচ্ছে...</div>
+                <div class="loader">Loading...</div>
               </div>
             </div>
           </div>
@@ -918,7 +918,7 @@
               <input
                 type="text"
                 id="cust-search"
-                placeholder="নাম দিয়ে খুঁজুন..."
+                placeholder="Search by name..."
                 oninput="renderCustomers()"
                 style="
                   flex: 1;
@@ -932,7 +932,7 @@
                 "
               />
               <button class="btn btn-primary" onclick="openCustomerModal(null)">
-                + নতুন কাস্টমার
+                + New Customer
               </button>
             </div>
           </div>
@@ -944,7 +944,7 @@
                   id="c-total-count"
                   >—</span
                 >
-                <span style="font-size: 13px; color: #888">কাস্টমার</span>
+                <span style="font-size: 13px; color: #888">Customers</span>
               </div>
               <div>
                 <span
@@ -952,23 +952,23 @@
                   id="c-total-bottles"
                   >—</span
                 >
-                <span style="font-size: 13px; color: #888">বোতল জমা</span>
+                <span style="font-size: 13px; color: #888">Bottles deposited</span>
               </div>
             </div>
             <table>
               <thead>
                 <tr>
-                  <th>নাম</th>
-                  <th>ঠিকানা</th>
-                  <th>ফোন</th>
-                  <th>দাম/পিস</th>
-                  <th>বোতল</th>
+                  <th>Name</th>
+                  <th>Address</th>
+                  <th>Phone</th>
+                  <th>Per Piece Price</th>
+                  <th>Bottles</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody id="customers-table">
                 <tr>
-                  <td colspan="6" class="loader">লোড হচ্ছে...</td>
+                  <td colspan="6" class="loader">Loading...</td>
                 </tr>
               </tbody>
             </table>
@@ -986,17 +986,17 @@
       onclick="closeCustomerModal(event)"
     >
       <div class="modal">
-        <div class="modal-title" id="cust-modal-title">নতুন কাস্টমার</div>
-        <label>নাম</label
-        ><input type="text" id="cm-name" placeholder="কাস্টমারের নাম" />
-        <label>ঠিকানা</label
-        ><input type="text" id="cm-address" placeholder="বাড়ি / এলাকার নাম" />
-        <label>ফোন নম্বর</label
+        <div class="modal-title" id="cust-modal-title">নতুন Customers</div>
+        <label>Name</label
+        ><input type="text" id="cm-name" placeholder="Customersের Name" />
+        <label>Address</label
+        ><input type="text" id="cm-address" placeholder="বাড়ি / এলাকার Name" />
+        <label>Phone নম্বর</label
         ><input type="tel" id="cm-phone" placeholder="01XXXXXXXXX" />
-        <label>প্রতি পিস দাম (৳)</label
-        ><input type="number" id="cm-price" placeholder="যেমন: 35" min="1" />
-        <label>বোতল সংখ্যা (জমা)</label
-        ><input type="number" id="cm-bottles" placeholder="যেমন: 5" min="0" />
+        <label>Per Piece Price (৳)</label
+        ><input type="number" id="cm-price" placeholder="e.g. 35" min="1" />
+        <label>Bottles সংখ্যা (জমা)</label
+        ><input type="number" id="cm-bottles" placeholder="e.g. 5" min="0" />
         <div class="modal-actions">
           <button
             class="btn"
@@ -1005,10 +1005,10 @@
             "
             style="background: #f0f0f0; color: #555"
           >
-            বাতিল
+            Cancel
           </button>
           <button class="btn btn-primary" onclick="saveCustomer()">
-            &#10003; সংরক্ষণ
+            &#10003; Save
           </button>
         </div>
       </div>
@@ -1046,7 +1046,7 @@
       }
 
       function fmt(n) {
-        return Number(n).toLocaleString("bn-BD");
+        return Number(n).toLocaleString("en-BD");
       }
 
       function todayStr() {
@@ -1059,18 +1059,18 @@
       }
 
       const BN_MONTHS = [
-        "জানুয়ারি",
-        "ফেব্রুয়ারি",
-        "মার্চ",
-        "এপ্রিল",
-        "মে",
-        "জুন",
-        "জুলাই",
-        "আগস্ট",
-        "সেপ্টেম্বর",
-        "অক্টোবর",
-        "নভেম্বর",
-        "ডিসেম্বর",
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
       ];
 
       function monthRange(val) {
@@ -1095,11 +1095,11 @@
 
       // ── SECTION SWITCHING ──────────────────────────────────
       const sectionTitles = {
-        home: "হোম ড্যাশবোর্ড",
-        entry: "নতুন এন্ট্রি",
-        report: "ডিলার রিপোর্ট",
-        "manage-dealers": "ডিলার ম্যানেজমেন্ট",
-        customers: "কাস্টমার তালিকা",
+        home: "Dashboard",
+        entry: "New Entry",
+        report: "Dealer Report",
+        "manage-dealers": "Dealer Management",
+        customers: "Customer List",
       };
 
       function showSection(name) {
@@ -1140,8 +1140,8 @@
         const eEl = document.getElementById("e-dealer");
         const rEl = document.getElementById("r-dealer");
         if (eEl)
-          eEl.innerHTML = opts || '<option value="">কোন ডিলার নেই</option>';
-        if (rEl) rEl.innerHTML = '<option value="">বেছে নিন</option>' + opts;
+          eEl.innerHTML = opts || '<option value="">No Dealer available</option>';
+        if (rEl) rEl.innerHTML = '<option value="">Select</option>' + opts;
       }
 
       // ── HOME ───────────────────────────────────────────────
@@ -1207,24 +1207,24 @@
           const todayData = calcDay(todayEntries);
           const yestData = calcDay(yestEntries);
           document.getElementById("h-today-pieces").textContent =
-            fmt(todayData.pieces) + " পিস";
+            fmt(todayData.pieces) + " pcs";
           document.getElementById("h-today-money").textContent =
             fmt(todayData.money) + "৳";
           document.getElementById("h-yest-pieces").textContent =
-            fmt(yestData.pieces) + " পিস";
+            fmt(yestData.pieces) + " pcs";
           document.getElementById("h-yest-money").textContent =
             fmt(yestData.money) + "৳";
 
           // Customers
           document.getElementById("h-customers").textContent = customers.length;
           document.getElementById("h-bottles").textContent =
-            customers.reduce((s, c) => s + (c.bottles || 0), 0) + " বোতল জমা";
+            customers.reduce((s, c) => s + (c.bottles || 0), 0) + " bottles deposited";
 
           // Dealer breakdown
           const breakdown = Object.values(dealerMonth);
           document.getElementById("home-dealer-breakdown").innerHTML =
             breakdown.length
-              ? `<table><thead><tr><th>ডিলার</th><th>পিস</th><th>পাওনা</th></tr></thead><tbody>` +
+              ? `<table><thead><tr><th>Dealer</th><th>pcs</th><th>Owed</th></tr></thead><tbody>` +
                 breakdown
                   .map(
                     (d) => `<tr>
@@ -1235,7 +1235,7 @@
                   )
                   .join("") +
                 `</tbody></table>`
-              : '<div class="empty">কোন এন্ট্রি নেই</div>';
+              : '<div class="empty">No entries available</div>';
 
           // Recent entries table
           document.getElementById("home-recent-entries").innerHTML =
@@ -1252,14 +1252,14 @@
                       dt.getFullYear();
                     return `<tr id="recent-${e.id}">
             <td class="td-muted">${ds}</td>
-            <td><span class="dealer-badge">${d ? d.name.charAt(0) : "?"}</span> ${d ? d.name : "অজানা"}</td>
-            <td class="td-bold">${fmt(e.pieces)} পিস</td>
+            <td><span class="dealer-badge">${d ? d.name.charAt(0) : "?"}</span> ${d ? d.name : "Unknown"}</td>
+            <td class="td-bold">${fmt(e.pieces)} pcs</td>
             <td class="td-green">${d ? fmt(e.pieces * d.price_per_piece) + "৳" : "—"}</td>
             <td><span style="color:#ddd;cursor:pointer;padding:4px 8px;border-radius:6px;font-size:13px;transition:all 0.15s" onmouseover="this.style.color='#c0392b';this.style.background='#fdecea'" onmouseout="this.style.color='#ddd';this.style.background='transparent'" onclick="deleteRecentEntry('${e.id}')">&#10005;</span></td>
           </tr>`;
                   })
                   .join("")
-              : '<tr><td colspan="4" class="empty">কোন এন্ট্রি নেই</td></tr>';
+              : '<tr><td colspan="4" class="empty">No entries available</td></tr>';
 
           // Chart — last 6 months
           await loadMonthlyChart();
@@ -1324,7 +1324,7 @@
               tooltip: {
                 callbacks: {
                   label: (ctx) =>
-                    " " + Number(ctx.raw).toLocaleString("bn-BD") + "৳",
+                    " " + Number(ctx.raw).toLocaleString("en-BD") + "৳",
                 },
               },
             },
@@ -1379,7 +1379,7 @@
             labels,
             datasets: [
               {
-                label: "মোট পাওনা (৳)",
+                label: "Earnings",
                 data,
                 backgroundColor: "rgba(15,110,86,0.15)",
                 borderColor: "#0f6e56",
@@ -1396,7 +1396,7 @@
               tooltip: {
                 callbacks: {
                   label: (ctx) =>
-                    " " + Number(ctx.raw).toLocaleString("bn-BD") + "৳",
+                    " " + Number(ctx.raw).toLocaleString("en-BD") + "৳",
                 },
               },
             },
@@ -1404,7 +1404,7 @@
               y: {
                 grid: { color: "#f0f0f0" },
                 ticks: {
-                  callback: (v) => Number(v).toLocaleString("bn-BD") + "৳",
+                  callback: (v) => Number(v).toLocaleString("en-BD") + "৳",
                   font: { size: 11 },
                 },
               },
@@ -1420,23 +1420,23 @@
         const date = document.getElementById("e-date").value;
         const pieces = parseInt(document.getElementById("e-pieces").value);
         if (!dealer_id) {
-          showToast("ডিলার বেছে নিন", true);
+          showToast("Please select a dealer", true);
           return;
         }
         if (!date) {
-          showToast("তারিখ দিন", true);
+          showToast("Please enter a date", true);
           return;
         }
         if (!pieces || pieces < 1) {
-          showToast("পিস সংখ্যা দিন", true);
+          showToast("Please enter a valid piece count", true);
           return;
         }
         try {
           await db("entries", "POST", { dealer_id, date, pieces });
           document.getElementById("e-pieces").value = "";
-          showToast("এন্ট্রি সংরক্ষিত হয়েছে ✓");
+          showToast("Entry saved successfully ✓");
         } catch (e) {
-          showToast("সমস্যা হয়েছে", true);
+          showToast("Something went wrong", true);
         }
       }
 
@@ -1446,10 +1446,10 @@
         const month = document.getElementById("r-month").value;
         const el = document.getElementById("report-output");
         if (!dealerId || !month) {
-          el.innerHTML = '<div class="empty">ডিলার ও মাস বেছে নিন</div>';
+          el.innerHTML = '<div class="empty">Please select a dealer and a month</div>';
           return;
         }
-        el.innerHTML = '<div class="loader">লোড হচ্ছে...</div>';
+        el.innerHTML = '<div class="loader">Loading...</div>';
         const dealer = dealers.find((d) => d.id == dealerId);
         if (!dealer) return;
         const { from, to } = monthRange(month);
@@ -1481,7 +1481,7 @@
               const idsJson = JSON.stringify(ids).replace(/"/g, "&quot;");
               return `<tr id="rrow-${ids[0]}">
         <td class="td-muted">${ds}</td>
-        <td class="td-bold">${fmt(pieces)} পিস</td>
+        <td class="td-bold">${fmt(pieces)} pcs</td>
         <td class="td-green">${fmt(pieces * dealer.price_per_piece)}৳</td>
         <td><span style="color:#c0392b;cursor:pointer;padding:4px 8px;border-radius:6px;font-size:13px" onclick="deleteEntries(${idsJson},'rrow-${ids[0]}')">&#10005;</span></td>
       </tr>`;
@@ -1490,44 +1490,44 @@
 
           el.innerHTML = `
       <div class="stat-row" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
-        <div class="stat-box"><div class="stat-box-label">মোট পিস</div><div class="stat-box-value">${fmt(totalPieces)}</div><div class="stat-box-sub">পিস বিক্রি</div></div>
-        <div class="stat-box"><div class="stat-box-label">প্রতি পিস</div><div class="stat-box-value">${dealer.price_per_piece}৳</div></div>
-        <div class="stat-box green"><div class="stat-box-label">মোট পাওনা</div><div class="stat-box-value">${fmt(totalMoney)}৳</div><div class="stat-box-sub">${totalPieces} × ${dealer.price_per_piece}</div></div>
+        <div class="stat-box"><div class="stat-box-label">Total Pieces</div><div class="stat-box-value">${fmt(totalPieces)}</div><div class="stat-box-sub">Pieces Sold</div></div>
+        <div class="stat-box"><div class="stat-box-label">Per Piece</div><div class="stat-box-value">${dealer.price_per_piece}৳</div></div>
+        <div class="stat-box green"><div class="stat-box-label">Earnings</div><div class="stat-box-value">${fmt(totalMoney)}৳</div><div class="stat-box-sub">${totalPieces} × ${dealer.price_per_piece}</div></div>
       </div>
       <div class="panel">
         <div class="panel-header"><div class="panel-title">${dealer.name} — ${monthLabel}</div></div>
         ${
           rows
-            ? `<table><thead><tr><th>তারিখ</th><th>পিস</th><th>পাওনা</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
-            : '<div class="empty">এই মাসে কোন এন্ট্রি নেই</div>'
+            ? `<table><thead><tr><th>Date</th><th>pcs</th><th>Earnings</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
+            : '<div class="empty">No entries available</div>'
         }
       </div>`;
         } catch (e) {
-          el.innerHTML = '<div class="empty">সমস্যা হয়েছে</div>';
+          el.innerHTML = '<div class="empty">Something went wrong</div>';
         }
       }
 
       async function deleteRecentEntry(id) {
-        if (!confirm("এই এন্ট্রি মুছে ফেলবেন?")) return;
+        if (!confirm("Are you sure you want to delete this entry?")) return;
         try {
           await db("entries?id=eq." + id, "DELETE");
           document.getElementById("recent-" + id)?.remove();
-          showToast("এন্ট্রি মুছে গেছে");
+          showToast("Entry deleted ✓");
           loadHome();
         } catch (e) {
-          showToast("সমস্যা হয়েছে", true);
+          showToast("Something went wrong", true);
         }
       }
 
       async function deleteEntries(ids, rowId) {
-        if (!confirm("এই এন্ট্রি মুছে ফেলবেন?")) return;
+        if (!confirm("Are you sure you want to delete this entry?")) return;
         try {
           await db("entries?id=in.(" + ids.join(",") + ")", "DELETE");
           document.getElementById(rowId)?.remove();
-          showToast("মুছে গেছে");
+          showToast("Entry deleted ✓");
           loadReport();
         } catch (e) {
-          showToast("সমস্যা হয়েছে", true);
+          showToast("Something went wrong", true);
         }
       }
 
@@ -1535,17 +1535,17 @@
       function renderDealersTable() {
         const el = document.getElementById("dealers-table");
         if (!dealers.length) {
-          el.innerHTML = '<div class="empty">কোন ডিলার নেই</div>';
+          el.innerHTML = '<div class="empty">No dealers available</div>';
           return;
         }
         el.innerHTML =
-          `<table><thead><tr><th>নাম</th><th>দাম/পিস</th><th></th></tr></thead><tbody>` +
+          `<table><thead><tr><th>Name</th><th>Price/Piece</th><th></th></tr></thead><tbody>` +
           dealers
             .map(
               (d) => `<tr>
       <td class="td-bold">${d.name}</td>
       <td>${d.price_per_piece}৳</td>
-      <td><button class="btn btn-danger btn-sm" onclick="removeDealer('${d.id}','${d.name.replace(/'/g, "\\'")}')">মুছুন</button></td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeDealer('${d.id}','${d.name.replace(/'/g, "\\'")}')">Delete</button></td>
     </tr>`,
             )
             .join("") +
@@ -1556,11 +1556,11 @@
         const name = document.getElementById("nd-name").value.trim();
         const price = parseFloat(document.getElementById("nd-price").value);
         if (!name) {
-          showToast("নাম লিখুন", true);
+          showToast("Please enter a name", true);
           return;
         }
         if (!price || price < 1) {
-          showToast("দাম লিখুন", true);
+          showToast("Please enter a valid price", true);
           return;
         }
         try {
@@ -1569,22 +1569,22 @@
           document.getElementById("nd-price").value = "";
           await loadGlobalDealers();
           renderDealersTable();
-          showToast(name + " যোগ হয়েছে!");
+          showToast(name + " added ✓");
         } catch (e) {
-          showToast("সমস্যা হয়েছে", true);
+          showToast("Something went wrong", true);
         }
       }
 
       async function removeDealer(id, name) {
-        if (!confirm(name + " কে মুছে ফেলবেন?\nসব এন্ট্রিও মুছে যাবে।")) return;
+        if (!confirm("Are you sure you want to delete " + name + "?\nAll entries for this dealer will also be deleted.")) return;
         try {
           await db("entries?dealer_id=eq." + id, "DELETE");
           await db("dealers?id=eq." + id, "DELETE");
           await loadGlobalDealers();
           renderDealersTable();
-          showToast(name + " মুছে গেছে");
+          showToast(name + " deleted ✓");
         } catch (e) {
-          showToast("সমস্যা হয়েছে", true);
+          showToast("Something went wrong", true);
         }
       }
 
@@ -1600,7 +1600,7 @@
             allCustomers.reduce((s, c) => s + (c.bottles || 0), 0);
           renderCustomers();
         } catch (e) {
-          showToast("লোড সমস্যা হয়েছে", true);
+          showToast("Something went wrong", true);
         }
       }
 
@@ -1615,7 +1615,7 @@
         const el = document.getElementById("customers-table");
         if (!list.length) {
           el.innerHTML =
-            '<tr><td colspan="6" class="empty">কোন কাস্টমার পাওয়া যায়নি</td></tr>';
+            '<tr><td colspan="6" class="empty">No customers found</td></tr>';
           return;
         }
         el.innerHTML = list
@@ -1625,14 +1625,14 @@
             return `<tr>
       <td><div class="td-bold">${c.name}</div></td>
       <td class="td-muted">${c.address || "—"}</td>
-      <td>${phone ? `<a href="tel:${phone}" style="color:#0f6e56;text-decoration:none;font-weight:600">${phone}</a>` : "—"}</td>
+      <td>${phone ? `<a href="tel:${phone}" style="color:#0f6e56;text-decoration:none;font-weight:600">${phone}</a>` : "Loading..."}</td>
       <td class="td-bold">${c.price_per_piece}৳</td>
-      <td><span class="badge badge-amber">${c.bottles || 0} বোতল</span></td>
+      <td><span class="badge badge-amber">${c.bottles || 0} Bottles</span></td>
       <td>
         <div style="display:flex;gap:6px">
           ${phone ? `<a href="https://wa.me/${waNum}" target="_blank" class="btn btn-sm" style="background:#e7f8ee;color:#1a7a40;border:1px solid #c0e8cc;text-decoration:none;font-size:12px">WhatsApp</a>` : ""}
-          <button class="btn btn-sm" style="background:#e8f0fb;color:#1a4a7a;border:1px solid #b5cff0" onclick="openCustomerModal('${c.id}')">সম্পাদন</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${c.id}','${c.name.replace(/'/g, "\\'")}')">মুছুন</button>
+          <button class="btn btn-sm" style="background:#e8f0fb;color:#1a4a7a;border:1px solid #b5cff0" onclick="openCustomerModal('${c.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${c.id}','${c.name.replace(/'/g, "\\'")}')">Delete</button>
         </div>
       </td>
     </tr>`;
@@ -1646,7 +1646,7 @@
         if (id) {
           const c = allCustomers.find((x) => x.id === id);
           document.getElementById("cust-modal-title").textContent =
-            "কাস্টমার সম্পাদন";
+            "Edit Customer";
           document.getElementById("cm-name").value = c.name || "";
           document.getElementById("cm-address").value = c.address || "";
           document.getElementById("cm-phone").value = c.phone || "";
@@ -1655,7 +1655,7 @@
             c.bottles !== undefined ? c.bottles : "";
         } else {
           document.getElementById("cust-modal-title").textContent =
-            "নতুন কাস্টমার";
+            "New Customer";
           [
             "cm-name",
             "cm-address",
@@ -1682,37 +1682,37 @@
         const bottles =
           parseInt(document.getElementById("cm-bottles").value) || 0;
         if (!name) {
-          showToast("নাম লিখুন", true);
+          showToast("Please enter a name", true);
           return;
         }
         if (!price_per_piece || price_per_piece < 1) {
-          showToast("দাম লিখুন", true);
+          showToast("Please enter a valid price", true);
           return;
         }
         const payload = { name, address, phone, price_per_piece, bottles };
         try {
           if (editingCustomerId) {
             await db("customers?id=eq." + editingCustomerId, "PATCH", payload);
-            showToast(name + " আপডেট হয়েছে ✓");
+            showToast(name + " updated ✓");
           } else {
             await db("customers", "POST", payload);
-            showToast(name + " যোগ হয়েছে ✓");
+            showToast(name + " added ✓");
           }
           document.getElementById("cust-modal").classList.remove("open");
           await loadCustomers();
         } catch (e) {
-          showToast("সমস্যা হয়েছে", true);
+          showToast("Something went wrong", true);
         }
       }
 
       async function deleteCustomer(id, name) {
-        if (!confirm(name + " কে মুছে ফেলবেন?")) return;
+        if (!confirm("Are you sure you want to delete " + name + "?")) return;
         try {
           await db("customers?id=eq." + id, "DELETE");
-          showToast(name + " মুছে গেছে");
+          showToast(name + " deleted ✓");
           await loadCustomers();
         } catch (e) {
-          showToast("সমস্যা হয়েছে", true);
+          showToast("Something went wrong", true);
         }
       }
 
