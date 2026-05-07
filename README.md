@@ -7,6 +7,7 @@ A mobile-first web app built for a small water bottle business in Chattogram, Ba
 ## Features
 
 ### 🏠 Home Screen (Mobile — `index.html`)
+
 - Current month's total earnings across all dealers combined
 - Per-dealer breakdown with piece count and money
 - Today's and yesterday's sales at a glance
@@ -14,6 +15,7 @@ A mobile-first web app built for a small water bottle business in Chattogram, Ba
 - Auto-redirects to dashboard on screens ≥ 1024px
 
 ### 🖥️ Desktop / Tablet Dashboard (`dashboard.html`)
+
 - Sidebar navigation — collapsible with hamburger menu on tablet
 - Fully responsive across Tablets and Desktop
 - **Home** — 4 stat cards, 6-month bar chart, dealer share pie chart, dealer comparison table, recent entries with delete
@@ -23,6 +25,7 @@ A mobile-first web app built for a small water bottle business in Chattogram, Ba
 - **Customer List** — searchable table with call, WhatsApp, edit, delete
 
 ### 🏪 Dealer Accounts (`dealers.html`)
+
 - Add and remove dealers with custom per-piece rates
 - Daily piece count entry — defaults to today's date
 - Same-day entries automatically merged in report view
@@ -30,6 +33,7 @@ A mobile-first web app built for a small water bottle business in Chattogram, Ba
 - Delete individual entries
 
 ### 👥 Customer Directory (`customers.html`)
+
 - Add, edit, and remove customers
 - Fields: name, address, phone, price per piece, bottle deposit count
 - One-tap call and WhatsApp buttons
@@ -41,11 +45,11 @@ A mobile-first web app built for a small water bottle business in Chattogram, Ba
 
 ## Tech Stack
 
-| Layer    | Technology |
-|----------|------------|
-| Frontend | Vanilla HTML, CSS, JavaScript | 
-| Charts   | [Chart.js 4.4](https://www.chartjs.org/) |
-| Database | [Supabase](https://supabase.com) (PostgreSQL) |
+| Layer    | Technology                                     |
+| -------- | ---------------------------------------------- |
+| Frontend | Vanilla HTML, CSS, JavaScript                  |
+| Charts   | [Chart.js 4.4](https://www.chartjs.org/)       |
+| Database | [Supabase](https://supabase.com) (PostgreSQL)  |
 | Hosting  | [Netlify](https://netlify.com) (drag and drop) |
 
 No frameworks, no build step, no dependencies beyond Chart.js. Four HTML files and a database.
@@ -71,7 +75,7 @@ delco-water/
 See [`schema.sql`](./schema.sql) for the full schema.
 
 | Table       | Purpose                                         |
-|-------------|-------------------------------------------------|
+| ----------- | ----------------------------------------------- |
 | `dealers`   | Dealer names and per-piece rates                |
 | `entries`   | Daily piece count entries per dealer            |
 | `customers` | Customer directory with contact and bottle info |
