@@ -7,14 +7,13 @@ A mobile-first web app built for a small water bottle business in Chattogram, Ba
 > ## ⚠️ IMPORTANT — LIVE PRODUCTION APP
 >
 > **This is a real, actively used business application.** A real business in Chattogram, Bangladesh relies on this app daily to track sales, dealers, and customers.
-> Built for a hardworking mom running a local water business in Chattogram, Bangladesh — every feature was designed to be simple, fast, and stress-free to use.
+> Built for a hardworking mom running a local water business in Chattogram, Bangladesh. Every feature was designed to be simple, fast, and stress-free to use.
 > 
 > **If you are a recruiter, developer, or anyone reviewing this project:**
 > - ✅ You are welcome to browse the code, read the schema, and explore the UI
 > - ✅ You may add test data to see how things work
 > - ❌ **DO NOT edit, delete, or tamper with any existing data**
 > - ❌ **DO NOT delete dealers, customers, or entries that are already there**
-> - ❌ **DO NOT wipe or reset the database**
 >
 > Any data you add for testing, please delete it yourself before leaving. The live site is at **[delco-water.netlify.app](https://delco-water.netlify.app)** and is used by a real person every day.
 >
