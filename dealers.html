@@ -477,10 +477,15 @@
       }
 
       let dealers = [];
+      let _dealersLoaded = false;
 
-      async function loadDealers() {
+      // Cache: only fetch from Supabase if not already loaded
+      async function loadDealers(force = false) {
         try {
-          dealers = await db("dealers?order=created_at.asc&select=*");
+          if (!_dealersLoaded || force) {
+            dealers = await db("dealers?order=created_at.asc&select=*");
+            _dealersLoaded = true;
+          }
           renderSelects();
           renderDealersList();
         } catch (e) {
@@ -537,7 +542,7 @@
           await db("dealers", "POST", { name, price_per_piece: price });
           document.getElementById("new-dealer-name").value = "";
           document.getElementById("new-dealer-price").value = "";
-          await loadDealers();
+          await loadDealers(true);
           showToast(name + " added!");
         } catch (e) {
           showToast("Something went wrong", true);
@@ -549,7 +554,7 @@
         try {
           await db("entries?dealer_id=eq." + id, "DELETE");
           await db("dealers?id=eq." + id, "DELETE");
-          await loadDealers();
+          await loadDealers(true);
           showToast(name + " deleted");
         } catch (e) {
           showToast("Something went wrong", true);

@@ -1127,9 +1127,14 @@
       let allCustomers = [];
       let editingCustomerId = null;
       let monthlyChart = null;
+      let _dealersCached = false;
 
-      async function loadGlobalDealers() {
-        dealers = await db("dealers?order=created_at.asc&select=*");
+      // Cache dealers — only fetch once per session, force=true on add/remove
+      async function loadGlobalDealers(force = false) {
+        if (!_dealersCached || force) {
+          dealers = await db("dealers?order=created_at.asc&select=*");
+          _dealersCached = true;
+        }
         renderDealerSelects();
       }
 
@@ -1580,7 +1585,7 @@
           await db("dealers", "POST", { name, price_per_piece: price });
           document.getElementById("nd-name").value = "";
           document.getElementById("nd-price").value = "";
-          await loadGlobalDealers();
+          await loadGlobalDealers(true);
           renderDealersTable();
           showToast(name + " added ✓");
         } catch (e) {
@@ -1593,7 +1598,7 @@
         try {
           await db("entries?dealer_id=eq." + id, "DELETE");
           await db("dealers?id=eq." + id, "DELETE");
-          await loadGlobalDealers();
+          await loadGlobalDealers(true);
           renderDealersTable();
           showToast(name + " deleted ✓");
         } catch (e) {
@@ -1759,9 +1764,10 @@
           now.getFullYear();
 
         document.getElementById("e-date").value = todayStr();
-
         populateMonthSelect("r-month");
 
+        // Load dealers first (needed by loadHome), then home data
+        // dealers are cached — subsequent section loads reuse without fetching
         await loadGlobalDealers();
         await loadHome();
       })();
