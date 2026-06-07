@@ -310,7 +310,7 @@
         <div class="btn-arrow">&#8250;</div>
       </a>
       <a class="launch-btn" href="caps.html">
-        <div class="btn-icon" style="background:#fef3e2">&#129523;</div>
+        <div class="btn-icon" style="background: #fef3e2">&#129523;</div>
         <div class="btn-text">
           <div class="btn-title">Jar Cap Stock</div>
           <div class="btn-sub">Purchases, usage & stock tracking</div>
@@ -386,46 +386,65 @@
         try {
           const now = new Date();
           function dateStr(d) {
-            return d.getFullYear() + "-" +
-              String(d.getMonth() + 1).padStart(2, "0") + "-" +
-              String(d.getDate()).padStart(2, "0");
+            return (
+              d.getFullYear() +
+              "-" +
+              String(d.getMonth() + 1).padStart(2, "0") +
+              "-" +
+              String(d.getDate()).padStart(2, "0")
+            );
           }
           const todayStr = dateStr(now);
-          const yest = new Date(now); yest.setDate(yest.getDate() - 1);
+          const yest = new Date(now);
+          yest.setDate(yest.getDate() - 1);
           const yestStr = dateStr(yest);
           const { from, to } = currentMonthRange();
 
           // Single Promise.all — 4 calls in parallel instead of 5 sequential
-          const [dealers, monthEntries, todayEntries, yestEntries] = await Promise.all([
-            getDealers(),
-            db(`entries?date=gte.${from}&date=lte.${to}&select=dealer_id,pieces`),
-            db("entries?date=eq." + todayStr + "&select=dealer_id,pieces"),
-            db("entries?date=eq." + yestStr + "&select=dealer_id,pieces"),
-          ]);
+          const [dealers, monthEntries, todayEntries, yestEntries] =
+            await Promise.all([
+              getDealers(),
+              db(
+                `entries?date=gte.${from}&date=lte.${to}&select=dealer_id,pieces`,
+              ),
+              db("entries?date=eq." + todayStr + "&select=dealer_id,pieces"),
+              db("entries?date=eq." + yestStr + "&select=dealer_id,pieces"),
+            ]);
 
           // ── Monthly summary ──
           let grandTotal = 0;
-          const rows = dealers.map((d) => {
-            const dEntries = monthEntries.filter((e) => e.dealer_id === d.id);
-            const pieces = dEntries.reduce((s, e) => s + e.pieces, 0);
-            const total = pieces * d.price_per_piece;
-            grandTotal += total;
-            return `<div class="dealer-mini">
-        <div class="dealer-mini-name">${d.name}</div>
-        ${total > 0
-          ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight:bold">${fmt(pieces)} pcs</div></div>`
-          : `<div class="dealer-mini-zero">No entries</div>`}
-      </div>`;
-          }).join("");
+          const rows = dealers
+            .map((d) => {
+              const dEntries = monthEntries.filter((e) => e.dealer_id === d.id);
+              const pieces = dEntries.reduce((s, e) => s + e.pieces, 0);
+              const total = pieces * d.price_per_piece;
+              grandTotal += total;
+              return `<div class="dealer-mini">
+  <div class="dealer-mini-name">${d.name}</div>
+  ${
+    pieces > 0
+      ? d.price_per_piece > 0
+        ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight:bold">${fmt(pieces)} pcs</div></div>`
+        : `<div style="font-size:14px;font-weight:700;color:#555">${fmt(pieces)} pcs</div>`
+      : `<div class="dealer-mini-zero">No entries</div>`
+  }
+</div>`;
+            })
+            .join("");
 
-          document.getElementById("summary-label").textContent = currentMonthLabel() + " — Total Earnings";
-          document.getElementById("total-amount").textContent = fmt(grandTotal) + "৳";
-          document.getElementById("total-sub").textContent = "All Dealers Combined";
-          document.getElementById("dealer-breakdown").innerHTML = rows || '<div class="loader-text">No dealers</div>';
+          document.getElementById("summary-label").textContent =
+            currentMonthLabel() + " — Total Earnings";
+          document.getElementById("total-amount").textContent =
+            fmt(grandTotal) + "৳";
+          document.getElementById("total-sub").textContent =
+            "All Dealers Combined";
+          document.getElementById("dealer-breakdown").innerHTML =
+            rows || '<div class="loader-text">No dealers</div>';
 
           // ── Today / Yesterday ──
           function calc(ents) {
-            let pieces = 0, money = 0;
+            let pieces = 0,
+              money = 0;
             ents.forEach((e) => {
               const d = dealers.find((x) => x.id === e.dealer_id);
               pieces += e.pieces;
@@ -436,17 +455,25 @@
           const td = calc(todayEntries);
           const yd = calc(yestEntries);
 
-          document.getElementById("today-pieces").textContent = fmt(td.pieces) + " pcs";
-          document.getElementById("today-money").textContent = td.pieces > 0 ? fmt(td.money) + "৳" : "";
-          document.getElementById("today-money").className = td.pieces > 0 ? "daily-card-money" : "daily-card-zero";
-          document.getElementById("yest-pieces").textContent = fmt(yd.pieces) + " pcs";
-          document.getElementById("yest-money").textContent = yd.pieces > 0 ? fmt(yd.money) + "৳" : "";
-          document.getElementById("yest-money").className = yd.pieces > 0 ? "daily-card-money" : "daily-card-zero";
-
+          document.getElementById("today-pieces").textContent =
+            fmt(td.pieces) + " pcs";
+          document.getElementById("today-money").textContent =
+            td.pieces > 0 ? fmt(td.money) + "৳" : "";
+          document.getElementById("today-money").className =
+            td.pieces > 0 ? "daily-card-money" : "daily-card-zero";
+          document.getElementById("yest-pieces").textContent =
+            fmt(yd.pieces) + " pcs";
+          document.getElementById("yest-money").textContent =
+            yd.pieces > 0 ? fmt(yd.money) + "৳" : "";
+          document.getElementById("yest-money").className =
+            yd.pieces > 0 ? "daily-card-money" : "daily-card-zero";
         } catch (e) {
           document.getElementById("total-amount").textContent = "—";
-          document.getElementById("dealer-breakdown").innerHTML = '<div class="loader-text">Something went wrong</div>';
-          ["today-pieces", "yest-pieces"].forEach((id) => (document.getElementById(id).textContent = "—"));
+          document.getElementById("dealer-breakdown").innerHTML =
+            '<div class="loader-text">Something went wrong</div>';
+          ["today-pieces", "yest-pieces"].forEach(
+            (id) => (document.getElementById(id).textContent = "—"),
+          );
         }
       }
 

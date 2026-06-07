@@ -421,7 +421,7 @@
               type="number"
               id="new-dealer-price"
               placeholder="e.g. 12"
-              min="1"
+              min="0"
               inputmode="numeric"
             />
           </div>
@@ -534,7 +534,7 @@
           showToast("Name লিখুন", true);
           return;
         }
-        if (!price || price < 1) {
+        if (isNaN(price) || price < 0) {
           showToast("Enter price", true);
           return;
         }
