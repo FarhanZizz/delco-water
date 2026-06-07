@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jar Cap Stock — Delco Water</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { font-size: 16px; }
+      body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: #f4f7f5; color: #1a1a1a; min-height: 100vh; }
+      .app { max-width: 480px; margin: 0 auto; padding-bottom: 80px; }
+
+      .header { background: linear-gradient(135deg, #b45309 0%, #d97706 100%); color: #fff; padding: 22px 20px 18px; border-radius: 0 0 24px 24px; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(180,83,9,0.25); }
+      .header a { color: rgba(255,255,255,0.8); text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+      .header h1 { font-size: 24px; font-weight: 700; }
+      .header p { font-size: 13px; opacity: 0.8; margin-top: 3px; }
+
+      .month-bar { padding: 0 16px; margin-bottom: 16px; }
+      .month-bar select { width: 100%; padding: 11px 14px; font-size: 15px; border: 1.5px solid #ddd; border-radius: 12px; background: #fff; color: #1a1a1a; outline: none; font-family: inherit; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23666' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+      .month-bar select:focus { border-color: #b45309; box-shadow: 0 0 0 3px rgba(180,83,9,0.1); outline: none; }
+
+      .alert-banner { margin: 0 16px 14px; background: #fef2f2; border: 1.5px solid #fca5a5; border-radius: 14px; padding: 14px 16px; display: none; }
+      .alert-banner.show { display: flex; align-items: center; gap: 12px; }
+      .alert-icon { font-size: 24px; flex-shrink: 0; }
+      .alert-text-title { font-size: 14px; font-weight: 700; color: #991b1b; }
+      .alert-text-sub { font-size: 13px; color: #b91c1c; margin-top: 2px; }
+
+      .stock-hero { margin: 0 16px 16px; background: #fff; border: 1px solid #e8e8e8; border-radius: 20px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+      .stock-hero-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+      .stock-label { font-size: 12px; color: #888; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 5px; }
+      .stock-value { font-size: 48px; font-weight: 700; line-height: 1; }
+      .stock-value.ok { color: #0f6e56; }
+      .stock-value.warn { color: #d97706; }
+      .stock-value.danger { color: #c0392b; }
+      .stock-sub { font-size: 13px; color: #888; margin-top: 5px; }
+      .stock-meta { text-align: right; }
+      .stock-meta-label { font-size: 12px; color: #aaa; margin-bottom: 3px; }
+      .stock-meta-value { font-size: 16px; font-weight: 700; color: #555; }
+
+      .progress-wrap { background: #f0f0f0; border-radius: 50px; height: 8px; overflow: hidden; }
+      .progress-bar { height: 100%; border-radius: 50px; transition: width 0.4s; }
+      .progress-bar.ok { background: #0f6e56; }
+      .progress-bar.warn { background: #d97706; }
+      .progress-bar.danger { background: #c0392b; }
+      .progress-labels { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: #aaa; }
+
+      .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 16px; }
+      .stat-card { background: #fff; border: 1px solid #e8e8e8; border-radius: 14px; padding: 14px 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+      .stat-card-label { font-size: 11px; color: #888; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+      .stat-card-value { font-size: 22px; font-weight: 700; color: #1a1a1a; }
+      .stat-card-sub { font-size: 12px; color: #aaa; margin-top: 3px; }
+      .stat-card.amber { background: #fffbeb; border-color: #fcd34d; }
+      .stat-card.amber .stat-card-label { color: #92400e; }
+      .stat-card.amber .stat-card-value { color: #b45309; }
+      .stat-card.red { background: #fef2f2; border-color: #fca5a5; }
+      .stat-card.red .stat-card-label { color: #991b1b; }
+      .stat-card.red .stat-card-value { color: #c0392b; }
+      .stat-card.green { background: #f0fdf4; border-color: #86efac; }
+      .stat-card.green .stat-card-label { color: #166534; }
+      .stat-card.green .stat-card-value { color: #0f6e56; }
+
+      .tabs { display: flex; gap: 8px; padding: 0 16px; margin-bottom: 18px; }
+      .tab { flex: 1; padding: 10px 6px; font-size: 14px; font-weight: 600; text-align: center; border-radius: 12px; border: 1.5px solid #d0d0d0; background: #fff; color: #666; cursor: pointer; transition: all 0.18s; }
+      .tab.active { background: #b45309; color: #fff; border-color: #b45309; }
+
+      .section { padding: 0 16px; }
+
+      .card { background: #fff; border: 1px solid #e8e8e8; border-radius: 16px; padding: 18px 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+      .card-title { font-size: 12px; color: #888; font-weight: 700; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+      label { font-size: 15px; font-weight: 600; color: #333; display: block; margin-bottom: 7px; }
+      input[type="number"], input[type="date"] { width: 100%; padding: 13px 14px; font-size: 17px; border: 1.5px solid #ddd; border-radius: 12px; background: #fafafa; color: #1a1a1a; outline: none; font-family: inherit; transition: border-color 0.15s; -webkit-appearance: none; appearance: none; }
+      input:focus { border-color: #b45309; box-shadow: 0 0 0 3px rgba(180,83,9,0.1); }
+      .form-group { margin-bottom: 16px; }
+
+      .btn { width: 100%; padding: 15px; font-size: 17px; font-weight: 700; border-radius: 14px; border: none; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+      .btn-primary { background: #b45309; color: #fff; }
+      .btn-primary:hover { background: #92400e; }
+      .btn-primary:active { transform: scale(0.97); }
+
+      .row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #f0f0f0; }
+      .row:last-child { border-bottom: none; }
+      .row-label { font-size: 14px; color: #555; }
+      .row-value { font-size: 15px; font-weight: 700; color: #1a1a1a; }
+      .row-sub { font-size: 12px; color: #aaa; margin-top: 2px; }
+      .del-btn { color: #ddd; cursor: pointer; font-size: 15px; padding: 5px 8px; border-radius: 7px; transition: all 0.15s; flex-shrink: 0; }
+      .del-btn:hover { color: #c0392b; background: #fdecea; }
+
+      .mismatch-box { border-radius: 12px; padding: 14px; margin-top: 4px; }
+      .mismatch-box.bad { background: #fef2f2; border: 1px solid #fca5a5; }
+      .mismatch-box.good { background: #f0fdf4; border: 1px solid #86efac; }
+      .mismatch-box.neutral { background: #f6f6f6; border: 1px solid #e0e0e0; }
+      .mismatch-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+      .mismatch-box.bad .mismatch-title { color: #991b1b; }
+      .mismatch-box.good .mismatch-title { color: #166534; }
+      .mismatch-box.neutral .mismatch-title { color: #888; }
+      .mismatch-value { font-size: 26px; font-weight: 700; }
+      .mismatch-box.bad .mismatch-value { color: #c0392b; }
+      .mismatch-box.good .mismatch-value { color: #0f6e56; }
+      .mismatch-box.neutral .mismatch-value { color: #aaa; }
+      .mismatch-sub { font-size: 13px; color: #888; margin-top: 3px; }
+
+      .loader { text-align: center; padding: 32px; color: #999; font-size: 15px; }
+      .empty { text-align: center; padding: 32px; color: #aaa; font-size: 15px; }
+
+      .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px); background: #b45309; color: #fff; padding: 13px 28px; border-radius: 50px; font-size: 15px; font-weight: 600; z-index: 9999; opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .toast.error { background: #c0392b; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="header">
+        <a href="index.html">&#8249; Home</a>
+        <h1>&#129523; Jar Cap Stock</h1>
+        <p>Monthly usage & stock tracking</p>
+      </div>
+
+      <!-- Month selector -->
+      <div class="month-bar">
+        <select id="month-select" onchange="renderMonth()"></select>
+      </div>
+
+      <!-- Low stock alert — based on all-time stock -->
+      <div class="alert-banner" id="alert-banner">
+        <div class="alert-icon">&#9888;&#65039;</div>
+        <div>
+          <div class="alert-text-title">Low Stock Warning</div>
+          <div class="alert-text-sub" id="alert-text"></div>
+        </div>
+      </div>
+
+      <!-- Stock hero — all-time remaining -->
+      <div class="stock-hero">
+        <div class="stock-hero-top">
+          <div>
+            <div class="stock-label">Current Stock</div>
+            <div class="stock-value" id="stock-value">...</div>
+            <div class="stock-sub">caps remaining (all time)</div>
+          </div>
+          <div class="stock-meta">
+            <div class="stock-meta-label">Avg daily (this month)</div>
+            <div class="stock-meta-value" id="avg-daily">—</div>
+            <div class="stock-meta-label" style="margin-top:10px">Est. days left</div>
+            <div class="stock-meta-value" id="days-left">—</div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+        </div>
+        <div class="progress-labels">
+          <span>0</span>
+          <span id="progress-max">—</span>
+        </div>
+      </div>
+
+      <!-- Month stats -->
+      <div class="stat-grid">
+        <div class="stat-card amber">
+          <div class="stat-card-label">Purchased (month)</div>
+          <div class="stat-card-value" id="stat-month-purchased">—</div>
+          <div class="stat-card-sub">caps bought</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Bottles Sold (month)</div>
+          <div class="stat-card-value" id="stat-month-sold">—</div>
+          <div class="stat-card-sub">caps used</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('overview')">&#128200; Overview</div>
+        <div class="tab" onclick="switchTab('purchase')">&#128230; Add Purchase</div>
+        <div class="tab" onclick="switchTab('history')">&#128196; History</div>
+      </div>
+
+      <!-- OVERVIEW TAB -->
+      <div id="tab-overview" class="section">
+        <div class="card">
+          <div class="card-title" id="overview-month-label">This Month's Summary</div>
+          <div id="overview-rows"><div class="loader">Loading...</div></div>
+          <div id="mismatch-box-wrap" style="margin-top:14px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Dealer Breakdown (month)</div>
+          <div id="dealer-breakdown"><div class="loader">Loading...</div></div>
+        </div>
+      </div>
+
+      <!-- PURCHASE TAB -->
+      <div id="tab-purchase" class="section" style="display:none">
+        <div class="card">
+          <div class="card-title">Record New Purchase</div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="buy-date" />
+          </div>
+          <div class="form-group">
+            <label>Quantity Bought</label>
+            <input type="number" id="buy-qty" placeholder="e.g. 500" min="1" inputmode="numeric" />
+          </div>
+          <button class="btn btn-primary" onclick="savePurchase()">&#10003; Record Purchase</button>
+        </div>
+      </div>
+
+      <!-- HISTORY TAB -->
+      <div id="tab-history" class="section" style="display:none">
+        <div class="card">
+          <div class="card-title">Purchase History</div>
+          <div id="purchase-list"><div class="loader">Loading...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
+      const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlsbWNvdHh3b3h1eWVoZWljeXZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1NTQ1NTMsImV4cCI6MjA5MTEzMDU1M30.nRrvU9k3inwAdYZhdiaFvS9t9j9iiMA7zdZ2bCBVACg";
+      const LOW_STOCK = 200;
+      const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+      const h = { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, "Content-Type": "application/json", Prefer: "return=representation" };
+
+      async function db(path, method = "GET", body = null) {
+        const opts = { method, headers: h };
+        if (body) opts.body = JSON.stringify(body);
+        const r = await fetch(SUPABASE_URL + "/rest/v1/" + path, opts);
+        if (!r.ok) throw new Error(await r.text());
+        return r.status === 204 ? null : r.json();
+      }
+
+      function fmt(n) { return Number(n).toLocaleString("en-BD"); }
+      function fmtDate(s) {
+        const d = new Date(s + "T00:00:00");
+        return String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0") + "/" + d.getFullYear();
+      }
+      function today() {
+        const t = new Date();
+        return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+      }
+      function showToast(msg, isError = false) {
+        const t = document.getElementById("toast");
+        t.textContent = msg; t.className = "toast show" + (isError ? " error" : "");
+        setTimeout(() => t.className = "toast", 2800);
+      }
+
+      let _purchases = [], _dealers = [], _allEntries = [];
+
+      // ── INIT DATA ─────────────────────────────────────────
+      async function loadAll() {
+        [_purchases, _dealers, _allEntries] = await Promise.all([
+          db("cap_purchases?order=date.desc&select=*"),
+          db("dealers?select=id,name"),
+          db("entries?select=dealer_id,pieces,date"),
+        ]);
+        renderStockHero();
+        renderMonth();
+        renderPurchaseList();
+      }
+
+      // ── MONTH SELECT ──────────────────────────────────────
+      function populateMonths() {
+        const now = new Date();
+        let opts = "";
+        for (let i = 0; i < 12; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const val = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+          opts += `<option value="${val}" ${i===0?"selected":""}>${MONTHS[d.getMonth()]} ${d.getFullYear()}</option>`;
+        }
+        document.getElementById("month-select").innerHTML = opts;
+      }
+
+      function monthRange(val) {
+        const [y, m] = val.split("-");
+        const last = new Date(parseInt(y), parseInt(m), 0).getDate();
+        return { from: `${y}-${m}-01`, to: `${y}-${m}-${String(last).padStart(2,"0")}` };
+      }
+
+      // ── STOCK HERO (all-time) ─────────────────────────────
+      function renderStockHero() {
+        const totalPurchased = _purchases.reduce((s, p) => s + p.quantity, 0);
+        const totalSold = _allEntries.reduce((s, e) => s + e.pieces, 0);
+        const stock = totalPurchased - totalSold;
+
+        const el = document.getElementById("stock-value");
+        el.textContent = fmt(Math.max(0, stock));
+        el.className = "stock-value " + (stock <= 0 ? "danger" : stock <= LOW_STOCK ? "warn" : "ok");
+
+        // Progress vs last purchase
+        const lastQty = _purchases[0]?.quantity || 500;
+        const pct = Math.max(0, Math.min(100, (stock / lastQty) * 100));
+        const bar = document.getElementById("progress-bar");
+        bar.style.width = pct + "%";
+        bar.className = "progress-bar " + (stock <= 0 ? "danger" : stock <= LOW_STOCK ? "warn" : "ok");
+        document.getElementById("progress-max").textContent = fmt(lastQty);
+
+        // Alert
+        const banner = document.getElementById("alert-banner");
+        if (stock <= 0) {
+          banner.classList.add("show");
+          document.getElementById("alert-text").textContent = "Stock is empty — reorder immediately!";
+        } else if (stock <= LOW_STOCK) {
+          banner.classList.add("show");
+          document.getElementById("alert-text").textContent = `Only ${fmt(stock)} caps left — below the ${LOW_STOCK} threshold.`;
+        } else {
+          banner.classList.remove("show");
+        }
+      }
+
+      // ── MONTH RENDER ──────────────────────────────────────
+      function renderMonth() {
+        const month = document.getElementById("month-select").value;
+        const { from, to } = monthRange(month);
+        const [y, m] = month.split("-");
+        const label = MONTHS[parseInt(m)-1] + " " + y;
+
+        // Month entries
+        const monthEntries = _allEntries.filter(e => e.date >= from && e.date <= to);
+        const monthSold = monthEntries.reduce((s, e) => s + e.pieces, 0);
+
+        // Month purchases
+        const monthPurchases = _purchases.filter(p => p.date >= from && p.date <= to);
+        const monthPurchased = monthPurchases.reduce((s, p) => s + p.quantity, 0);
+
+        // Days in selected month so far
+        const now = new Date();
+        const isCurrentMonth = month === `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+        const daysElapsed = isCurrentMonth ? now.getDate() : new Date(parseInt(y), parseInt(m), 0).getDate();
+        const avgDaily = daysElapsed > 0 ? (monthSold / daysElapsed).toFixed(1) : "—";
+
+        // Est days left using this month's avg
+        const totalStock = _purchases.reduce((s,p)=>s+p.quantity,0) - _allEntries.reduce((s,e)=>s+e.pieces,0);
+        const avg = parseFloat(avgDaily);
+        document.getElementById("avg-daily").textContent = avgDaily + " caps";
+        document.getElementById("days-left").textContent = avg > 0 ? Math.floor(totalStock / avg) + " days" : "—";
+
+        // Stat cards
+        document.getElementById("stat-month-purchased").textContent = fmt(monthPurchased);
+        document.getElementById("stat-month-sold").textContent = fmt(monthSold);
+
+        // Overview rows
+        document.getElementById("overview-month-label").textContent = label + " — Summary";
+        document.getElementById("overview-rows").innerHTML = `
+          <div class="row"><span class="row-label">Caps purchased</span><span class="row-value" style="color:#b45309">${fmt(monthPurchased)}</span></div>
+          <div class="row"><span class="row-label">Bottles sold</span><span class="row-value">${fmt(monthSold)}</span></div>
+          <div class="row"><span class="row-label">Days elapsed</span><span class="row-value">${daysElapsed}</span></div>
+          <div class="row"><span class="row-label">Avg daily usage</span><span class="row-value">${avgDaily} caps</span></div>`;
+
+        // Mismatch
+        const mismatch = monthPurchased - monthSold;
+        const wrap = document.getElementById("mismatch-box-wrap");
+        if (monthPurchased === 0 && monthSold === 0) {
+          wrap.innerHTML = `<div class="mismatch-box neutral"><div class="mismatch-title">No Data</div><div class="mismatch-value">—</div><div class="mismatch-sub">No purchases or sales this month</div></div>`;
+        } else {
+          const cls = mismatch > 50 ? "bad" : "good";
+          const icon = mismatch > 50 ? "⚠ Mismatch Detected" : "✓ On Track";
+          wrap.innerHTML = `<div class="mismatch-box ${cls}">
+            <div class="mismatch-title">${icon}</div>
+            <div class="mismatch-value">${mismatch > 0 ? "+" : ""}${fmt(mismatch)}</div>
+            <div class="mismatch-sub">${mismatch > 0
+              ? `${fmt(mismatch)} more caps bought than bottles sold this month`
+              : mismatch < 0
+                ? `${fmt(Math.abs(mismatch))} more bottles sold than caps purchased (using previous stock)`
+                : "Caps and bottles match perfectly"}</div>
+          </div>`;
+        }
+
+        // Dealer breakdown
+        const breakdown = _dealers.map(d => {
+          const sold = monthEntries.filter(e => e.dealer_id === d.id).reduce((s,e) => s+e.pieces, 0);
+          return { name: d.name, sold };
+        }).filter(d => d.sold > 0);
+
+        document.getElementById("dealer-breakdown").innerHTML = breakdown.length
+          ? breakdown.map(d => `<div class="row">
+              <span class="row-label">${d.name}</span>
+              <span class="row-value">${fmt(d.sold)} pcs</span>
+            </div>`).join("")
+          : '<div class="empty" style="padding:16px">No sales this month</div>';
+      }
+
+      // ── PURCHASE SAVE / DELETE ────────────────────────────
+      async function savePurchase() {
+        const date = document.getElementById("buy-date").value;
+        const qty = parseInt(document.getElementById("buy-qty").value);
+        if (!date) { showToast("Enter a date", true); return; }
+        if (!qty || qty < 1) { showToast("Enter quantity", true); return; }
+        try {
+          await db("cap_purchases", "POST", { date, quantity: qty });
+          document.getElementById("buy-qty").value = "";
+          showToast(fmt(qty) + " caps recorded ✓");
+          await loadAll();
+        } catch(e) { showToast("Something went wrong", true); }
+      }
+
+      async function deletePurchase(id) {
+        if (!confirm("Delete this purchase record?")) return;
+        try {
+          await db("cap_purchases?id=eq." + id, "DELETE");
+          showToast("Deleted");
+          await loadAll();
+        } catch(e) { showToast("Something went wrong", true); }
+      }
+
+      function renderPurchaseList() {
+        const el = document.getElementById("purchase-list");
+        if (!_purchases.length) { el.innerHTML = '<div class="empty">No purchases yet</div>'; return; }
+        el.innerHTML = _purchases.map(p => `
+          <div class="row" id="prow-${p.id}">
+            <div><div style="font-weight:600">${fmtDate(p.date)}</div></div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="font-size:16px;font-weight:700;color:#b45309">+${fmt(p.quantity)}</span>
+              <span class="del-btn" onclick="deletePurchase('${p.id}')">&#10005;</span>
+            </div>
+          </div>`).join("");
+      }
+
+      // ── TABS ─────────────────────────────────────────────
+      function switchTab(tab) {
+        ["overview","purchase","history"].forEach((t, i) => {
+          document.getElementById("tab-" + t).style.display = t === tab ? "block" : "none";
+          document.querySelectorAll(".tab")[i].classList.toggle("active", t === tab);
+        });
+      }
+
+      // ── INIT ─────────────────────────────────────────────
+      document.getElementById("buy-date").value = today();
+      populateMonths();
+      loadAll();
+    </script>
+  </body>
+</html>
