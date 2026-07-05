@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Delco Water</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #f4f7f5; color: #1a1a1a; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .login-box {
+      background: #fff; border: 1px solid #e8e8e8; border-radius: 24px;
+      padding: 36px 28px; width: 100%; max-width: 380px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    .logo {
+      width: 56px; height: 56px; background: #e8f5ef;
+      border-radius: 18px; display: flex; align-items: center;
+      justify-content: center; font-size: 28px; margin: 0 auto 20px;
+    }
+    h1 { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 4px; }
+    .subtitle { font-size: 14px; color: #888; text-align: center; margin-bottom: 28px; }
+
+    label { font-size: 14px; font-weight: 600; color: #444; display: block; margin-bottom: 7px; }
+    .input-wrap { position: relative; margin-bottom: 20px; }
+    input[type="password"], input[type="text"] {
+      width: 100%; padding: 13px 44px 13px 14px; font-size: 16px;
+      border: 1.5px solid #ddd; border-radius: 12px;
+      background: #fafafa; color: #1a1a1a; outline: none;
+      font-family: inherit; transition: border-color 0.15s;
+      -webkit-appearance: none; appearance: none;
+    }
+    input:focus { border-color: #0f6e56; box-shadow: 0 0 0 3px rgba(15,110,86,0.1); }
+    .toggle-pw {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      cursor: pointer; font-size: 18px; user-select: none; color: #aaa;
+    }
+    .btn {
+      width: 100%; padding: 14px; font-size: 16px; font-weight: 700;
+      border-radius: 12px; border: none; cursor: pointer;
+      background: #0f6e56; color: #fff; font-family: inherit;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #085041; }
+    .btn:active { transform: scale(0.97); }
+
+    .error {
+      background: #fdecea; border: 1px solid #f5bcb8;
+      border-radius: 10px; padding: 11px 14px;
+      font-size: 14px; color: #c0392b; font-weight: 600;
+      margin-bottom: 16px; display: none; text-align: center;
+    }
+    .error.show { display: block; }
+    .footer { margin-top: 32px; font-size: 12px; color: #bbb; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <div class="logo">&#128167;</div>
+    <h1>Delco Water</h1>
+    <div class="subtitle">Enter password to continue</div>
+
+    <div class="error" id="error-msg">Incorrect password. Try again.</div>
+
+    <label>Password</label>
+    <div class="input-wrap">
+      <input type="password" id="pw-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')tryLogin()" />
+      <span class="toggle-pw" onclick="togglePw()">&#128065;</span>
+    </div>
+    <button class="btn" onclick="tryLogin()">Sign In</button>
+  </div>
+  <div class="footer">Delco Water &copy; 2026</div>
+
+<script>
+  const HASH = "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
+  const TOKEN_KEY = "delco_auth";
+
+  // Already logged in — redirect
+  if (localStorage.getItem(TOKEN_KEY) === HASH) {
+    window.location.replace("index.html");
+  }
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
+  }
+
+  async function tryLogin() {
+    const pw = document.getElementById("pw-input").value;
+    if (!pw) return;
+    const hashed = await sha256(pw);
+    if (hashed === HASH) {
+      localStorage.setItem(TOKEN_KEY, HASH);
+      const dest = new URLSearchParams(location.search).get("next") || "index.html";
+      window.location.replace(dest);
+    } else {
+      document.getElementById("error-msg").classList.add("show");
+      document.getElementById("pw-input").value = "";
+      document.getElementById("pw-input").focus();
+    }
+  }
+
+  function togglePw() {
+    const input = document.getElementById("pw-input");
+    input.type = input.type === "password" ? "text" : "password";
+  }
+</script>
+</body>
+</html>
