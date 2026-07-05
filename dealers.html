@@ -345,6 +345,14 @@
     </style>
   </head>
   <body>
+    <script>
+      (function() {
+        const HASH = "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
+        if (localStorage.getItem("delco_auth") !== HASH) {
+          window.location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
+        }
+      })();
+    </script>
     <div class="app">
       <div class="header">
         <a href="index.html">&#8249; Home</a>
@@ -421,7 +429,7 @@
               type="number"
               id="new-dealer-price"
               placeholder="e.g. 12"
-              min="0"
+              min="1"
               inputmode="numeric"
             />
           </div>
@@ -534,7 +542,7 @@
           showToast("Name লিখুন", true);
           return;
         }
-        if (isNaN(price) || price < 0) {
+        if (!price || price < 1) {
           showToast("Enter price", true);
           return;
         }

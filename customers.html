@@ -383,6 +383,14 @@
     </style>
   </head>
   <body>
+    <script>
+      (function() {
+        const HASH = "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
+        if (localStorage.getItem("delco_auth") !== HASH) {
+          window.location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
+        }
+      })();
+    </script>
     <div class="app">
       <div class="header">
         <a href="index.html">&#8249; Home</a>
@@ -406,7 +414,7 @@
         <input
           type="text"
           id="search"
-          placeholder="Search by name..."
+          placeholder="Name দিয়ে খুঁJune..."
           oninput="renderList()"
         />
       </div>
@@ -430,9 +438,9 @@
           <button class="modal-close" onclick="closeModal()">&#10005;</button>
         </div>
         <label>Name</label>
-        <input type="text" id="f-name" placeholder="Customer Name" />
+        <input type="text" id="f-name" placeholder="Customersের Name" />
         <label>Address</label>
-        <input type="text" id="f-address" placeholder="Address" />
+        <input type="text" id="f-address" placeholder="বাড়ি / এলাকার Name" />
         <label>Phone Number</label>
         <input
           type="tel"
@@ -440,7 +448,7 @@
           placeholder="01XXXXXXXXX"
           inputmode="tel"
         />
-        <label>Price Per Piece (&#2547;)</label>
+        <label>Per Piece দাম (&#2547;)</label>
         <input
           type="number"
           id="f-price"
@@ -515,7 +523,7 @@
           renderList();
         } catch (e) {
           document.getElementById("customer-list").innerHTML =
-            '<div class="empty">Something went wrong</div>';
+            '<div class="empty">লোড Something went wrong</div>';
         }
       }
 
@@ -529,7 +537,7 @@
         if (!list.length) {
           el.innerHTML = q
             ? '<div class="no-result">No customers found</div>'
-            : '<div class="empty">No customers found<br>Add one above</div>';
+            : '<div class="empty">কোন Customers নেই<br>উপরের বোতাম দিয়ে যোগ করুন</div>';
           return;
         }
 
@@ -609,11 +617,11 @@
           parseInt(document.getElementById("f-bottles").value) || 0;
 
         if (!name) {
-          showToast("Enter customer name", true);
+          showToast("Name লিখুন", true);
           return;
         }
         if (!price_per_piece || price_per_piece < 1) {
-          showToast("Enter valid price", true);
+          showToast("Enter price", true);
           return;
         }
 
@@ -634,7 +642,8 @@
       }
 
       async function deleteCustomer(id, name) {
-        if (!confirm(name + "?\nAre you sure?")) return;
+        if (!confirm(name + "?
+Are you sure?")) return;
         try {
           await db("customers?id=eq." + id, "DELETE");
           showToast(name + " deleted");

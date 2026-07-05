@@ -668,6 +668,14 @@
     </style>
   </head>
   <body>
+    <script>
+      (function() {
+        const HASH = "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
+        if (localStorage.getItem("delco_auth") !== HASH) {
+          window.location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
+        }
+      })();
+    </script>
     <!-- SIDEBAR -->
     <div class="sidebar">
       <div class="sidebar-brand">
@@ -713,7 +721,10 @@
           </div>
           <div class="topbar-title" id="topbar-title">Dashboard</div>
         </div>
-        <div class="topbar-date" id="topbar-date"></div>
+        <div style="display:flex;align-items:center;gap:16px">
+          <div class="topbar-date" id="topbar-date"></div>
+          <button onclick="localStorage.removeItem('delco_auth');window.location.replace('login.html')" style="background:none;border:1px solid #e0e0e0;color:#888;font-size:13px;cursor:pointer;font-family:inherit;padding:6px 12px;border-radius:8px">Sign out</button>
+        </div>
       </div>
 
       <div class="content">
@@ -883,7 +894,7 @@
                   type="number"
                   id="nd-price"
                   placeholder="e.g. 12"
-                  min="0"
+                  min="1"
                   style="
                     width: 100%;
                     padding: 10px 12px;
@@ -952,9 +963,7 @@
                   id="c-total-bottles"
                   >—</span
                 >
-                <span style="font-size: 13px; color: #888"
-                  >Bottles deposited</span
-                >
+                <span style="font-size: 13px; color: #888">Bottles deposited</span>
               </div>
             </div>
             <table>
@@ -1147,8 +1156,7 @@
         const eEl = document.getElementById("e-dealer");
         const rEl = document.getElementById("r-dealer");
         if (eEl)
-          eEl.innerHTML =
-            opts || '<option value="">No Dealer available</option>';
+          eEl.innerHTML = opts || '<option value="">No Dealer available</option>';
         if (rEl) rEl.innerHTML = '<option value="">Select</option>' + opts;
       }
 
@@ -1226,8 +1234,7 @@
           // Customers
           document.getElementById("h-customers").textContent = customers.length;
           document.getElementById("h-bottles").textContent =
-            customers.reduce((s, c) => s + (c.bottles || 0), 0) +
-            " bottles deposited";
+            customers.reduce((s, c) => s + (c.bottles || 0), 0) + " bottles deposited";
 
           // Dealer breakdown
           const breakdown = Object.values(dealerMonth);
@@ -1287,13 +1294,16 @@
 
         const labels = dealerData.map((d) => d.name);
         const data = dealerData.map((d) => d.money);
-        const colors = ["#83b2d0", "#b8a7c9"];
+        const colors = [
+          "#83b2d0",
+          "#b8a7c9",
+        ];
 
         function getColorForDealer(name) {
           const dealerColors = {
             razzak: "#dc8580",
             sardar: "#95dab6",
-            mohin: "#7f87b2",
+            mohin:  "#7f87b2",
             yousuf: "#f2e6b1",
           };
 
@@ -1302,7 +1312,7 @@
 
           if (!key) return "#cccccc";
 
-          const hash = key.split("").reduce((a, b) => a + b.charCodeAt(0), 0);
+          const hash = key.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
           return colors[hash % colors.length];
         }
 
@@ -1465,8 +1475,7 @@
         const month = document.getElementById("r-month").value;
         const el = document.getElementById("report-output");
         if (!dealerId || !month) {
-          el.innerHTML =
-            '<div class="empty">Please select a dealer and a month</div>';
+          el.innerHTML = '<div class="empty">Please select a dealer and a month</div>';
           return;
         }
         el.innerHTML = '<div class="loader">Loading...</div>';
@@ -1511,14 +1520,8 @@
           el.innerHTML = `
       <div class="stat-row" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
         <div class="stat-box"><div class="stat-box-label">Total Pieces</div><div class="stat-box-value">${fmt(totalPieces)}</div><div class="stat-box-sub">Pieces Sold</div></div>
-       ${
-         dealer.price_per_piece > 0
-           ? `
-  <div class="stat-box"><div class="stat-box-label">Per Piece</div><div class="stat-box-value">${dealer.price_per_piece}৳</div></div>
-  <div class="stat-box green"><div class="stat-box-label">Earnings</div><div class="stat-box-value">${fmt(totalMoney)}৳</div><div class="stat-box-sub">${totalPieces} × ${dealer.price_per_piece}</div></div>
-`
-           : ""
-       }</div></div>
+        <div class="stat-box"><div class="stat-box-label">Per Piece</div><div class="stat-box-value">${dealer.price_per_piece}৳</div></div>
+        <div class="stat-box green"><div class="stat-box-label">Earnings</div><div class="stat-box-value">${fmt(totalMoney)}৳</div><div class="stat-box-sub">${totalPieces} × ${dealer.price_per_piece}</div></div>
       </div>
       <div class="panel">
         <div class="panel-header"><div class="panel-title">${dealer.name} — ${monthLabel}</div></div>
@@ -1585,7 +1588,7 @@
           showToast("Please enter a name", true);
           return;
         }
-        if (isNaN(price) || price < 0) {
+        if (!price || price < 1) {
           showToast("Please enter a valid price", true);
           return;
         }
@@ -1602,14 +1605,7 @@
       }
 
       async function removeDealer(id, name) {
-        if (
-          !confirm(
-            "Are you sure you want to delete " +
-              name +
-              "?\nAll entries for this dealer will also be deleted.",
-          )
-        )
-          return;
+        if (!confirm("Are you sure you want to delete " + name + "?\nAll entries for this dealer will also be deleted.")) return;
         try {
           await db("entries?dealer_id=eq." + id, "DELETE");
           await db("dealers?id=eq." + id, "DELETE");
