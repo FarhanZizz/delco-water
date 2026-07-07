@@ -748,7 +748,7 @@
           <div class="three-col">
             <div class="panel">
               <div class="panel-header">
-                <div class="panel-title">Monthly Earnings (Last 6 Months)</div>
+                <div class="panel-title">Monthly Pieces Sold (Last 6 Months)</div>
                 <div class="panel-sub">All Dealers Combined</div>
               </div>
               <canvas id="chart-monthly" height="180"></canvas>
@@ -1369,78 +1369,56 @@
         for (let i = 5; i >= 0; i--) {
           const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
           labels.push(BN_MONTHS[d.getMonth()]);
-          monthKeys.push(
-            `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
-          );
+          monthKeys.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`);
         }
 
         const oldest = monthKeys[0] + "-01";
-        const newestD = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-        const newest =
-          monthKeys[monthKeys.length - 1] +
-          "-" +
-          String(newestD.getDate()).padStart(2, "0");
+        const newestD = new Date(now.getFullYear(), now.getMonth()+1, 0);
+        const newest = monthKeys[monthKeys.length-1] + "-" + String(newestD.getDate()).padStart(2,"0");
 
-        const entries = await db(
-          `entries?date=gte.${oldest}&date=lte.${newest}&select=dealer_id,pieces,date`,
-        );
+        const entries = await db(`entries?date=gte.${oldest}&date=lte.${newest}&select=dealer_id,pieces,date`);
 
-        const data = monthKeys.map((mk) => {
-          const [y, m] = mk.split("-");
-          const last = new Date(parseInt(y), parseInt(m), 0).getDate();
-          const from = `${y}-${m}-01`,
-            to = `${y}-${m}-${String(last).padStart(2, "0")}`;
-          const monthEntries = entries.filter(
-            (e) => e.date >= from && e.date <= to,
-          );
-          let total = 0;
-          monthEntries.forEach((e) => {
-            const d = dealers.find((x) => x.id === e.dealer_id);
-            if (d) total += e.pieces * d.price_per_piece;
+        // One dataset per dealer — pieces sold per month
+        const dealerColors = ["#0f6e56","#c30f16","#fdd808","#0000ff","#1F305E","#d97706"];
+        const datasets = dealers.map((dealer, i) => {
+          const data = monthKeys.map(mk => {
+            const [y, m] = mk.split("-");
+            const last = new Date(parseInt(y), parseInt(m), 0).getDate();
+            const from = `${y}-${m}-01`, to = `${y}-${m}-${String(last).padStart(2,"0")}`;
+            return entries
+              .filter(e => e.dealer_id === dealer.id && e.date >= from && e.date <= to)
+              .reduce((s, e) => s + e.pieces, 0);
           });
-          return total;
+          return {
+            label: dealer.name,
+            data,
+            backgroundColor: dealerColors[i % dealerColors.length],
+            borderRadius: 4,
+            borderSkipped: false,
+          };
         });
 
         if (monthlyChart) monthlyChart.destroy();
         const ctx = document.getElementById("chart-monthly").getContext("2d");
         monthlyChart = new Chart(ctx, {
           type: "bar",
-          data: {
-            labels,
-            datasets: [
-              {
-                label: "Earnings",
-                data,
-                backgroundColor: "rgba(15,110,86,0.15)",
-                borderColor: "#0f6e56",
-                borderWidth: 2,
-                borderRadius: 8,
-                borderSkipped: false,
-              },
-            ],
-          },
+          data: { labels, datasets },
           options: {
             responsive: true,
+            interaction: { mode: "index", intersect: false },
             plugins: {
-              legend: { display: false },
+              legend: { position: "bottom", labels: { font: { size: 12 }, padding: 10, usePointStyle: true } },
               tooltip: {
                 callbacks: {
-                  label: (ctx) =>
-                    " " + Number(ctx.raw).toLocaleString("en-BD") + "৳",
-                },
-              },
+                  label: ctx => ` ${ctx.dataset.label}: ${Number(ctx.raw).toLocaleString("en-BD")} pcs`
+                }
+              }
             },
             scales: {
-              y: {
-                grid: { color: "#f0f0f0" },
-                ticks: {
-                  callback: (v) => Number(v).toLocaleString("en-BD") + "৳",
-                  font: { size: 11 },
-                },
-              },
-              x: { grid: { display: false }, ticks: { font: { size: 12 } } },
-            },
-          },
+              x: { stacked: true, grid: { display: false }, ticks: { font: { size: 12 } } },
+              y: { stacked: true, grid: { color: "#f0f0f0" }, ticks: { callback: v => v + " pcs", font: { size: 11 } } }
+            }
+          }
         });
       }
 
