@@ -345,14 +345,6 @@
     </style>
   </head>
   <body>
-    <script>
-      (function() {
-        const HASH = "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
-        if (localStorage.getItem("delco_auth") !== HASH) {
-          window.location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
-        }
-      })();
-    </script>
     <div class="app">
       <div class="header">
         <a href="index.html">&#8249; Home</a>
@@ -457,7 +449,16 @@
         Prefer: "return=representation",
       };
 
+      const AUTH_HASH = "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
+      function isLoggedIn() {
+        return localStorage.getItem("delco_auth") === AUTH_HASH;
+      }
+
       async function db(path, method = "GET", body = null) {
+        if (["POST","PATCH","DELETE"].includes(method) && !isLoggedIn()) {
+          window.location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
+          return;
+        }
         const opts = { method, headers: h };
         if (body) opts.body = JSON.stringify(body);
         const r = await fetch(SUPABASE_URL + "/rest/v1/" + path, opts);

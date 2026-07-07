@@ -259,14 +259,6 @@
     </style>
   </head>
   <body>
-    <script>
-      (function() {
-        const HASH = "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
-        if (localStorage.getItem("delco_auth") !== HASH) {
-          window.location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
-        }
-      })();
-    </script>
     <div class="header">
       <div class="logo">&#128167;</div>
       <h1>Delco Water</h1>
@@ -422,17 +414,12 @@
             const total = pieces * d.price_per_piece;
             grandTotal += total;
             return `<div class="dealer-mini">
-  <div class="dealer-mini-name">${d.name}</div>
-  ${
-    pieces > 0
-      ? d.price_per_piece > 0
-        ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight:bold">${fmt(pieces)} pcs</div></div>`
-        : `<div style="font-size:14px;font-weight:700;color:#555">${fmt(pieces)} pcs</div>`
-      : `<div class="dealer-mini-zero">No entries</div>`
-  }
-</div>`;
-            })
-            .join("");
+        <div class="dealer-mini-name">${d.name}</div>
+        ${total > 0
+          ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight:bold">${fmt(pieces)} pcs</div></div>`
+          : `<div class="dealer-mini-zero">No entries</div>`}
+      </div>`;
+          }).join("");
 
           document.getElementById("summary-label").textContent = currentMonthLabel() + " — Total Earnings";
           document.getElementById("total-amount").textContent = fmt(grandTotal) + "৳";
