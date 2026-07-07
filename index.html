@@ -413,13 +413,18 @@
             const pieces = dEntries.reduce((s, e) => s + e.pieces, 0);
             const total = pieces * d.price_per_piece;
             grandTotal += total;
-            return `<div class="dealer-mini">
-        <div class="dealer-mini-name">${d.name}</div>
-        ${total > 0
-          ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight:bold">${fmt(pieces)} pcs</div></div>`
-          : `<div class="dealer-mini-zero">No entries</div>`}
-      </div>`;
-          }).join("");
+             return `<div class="dealer-mini">
+  <div class="dealer-mini-name">${d.name}</div>
+  ${
+    pieces > 0
+      ? d.price_per_piece > 0
+        ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight:bold">${fmt(pieces)} pcs</div></div>`
+        : `<div style="font-size:14px;font-weight:700;color:#000">${fmt(pieces)} pcs</div>`
+      : `<div class="dealer-mini-zero">No entries</div>`
+  }
+</div>`;
+            })
+            .join("");
 
           document.getElementById("summary-label").textContent = currentMonthLabel() + " — Total Earnings";
           document.getElementById("total-amount").textContent = fmt(grandTotal) + "৳";
