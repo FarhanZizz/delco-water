@@ -713,9 +713,26 @@
           </div>
           <div class="topbar-title" id="topbar-title">Dashboard</div>
         </div>
-        <div style="display:flex;align-items:center;gap:16px">
+        <div style="display: flex; align-items: center; gap: 16px">
           <div class="topbar-date" id="topbar-date"></div>
-          <button onclick="localStorage.removeItem('delco_auth');window.location.replace('login.html')" style="background:none;border:1px solid #e0e0e0;color:#888;font-size:13px;cursor:pointer;font-family:inherit;padding:6px 12px;border-radius:8px">Sign out</button>
+          <button
+            onclick="
+              localStorage.removeItem('delco_auth');
+              window.location.replace('login.html');
+            "
+            style="
+              background: none;
+              border: 1px solid #e0e0e0;
+              color: #888;
+              font-size: 13px;
+              cursor: pointer;
+              font-family: inherit;
+              padding: 6px 12px;
+              border-radius: 8px;
+            "
+          >
+            Sign out
+          </button>
         </div>
       </div>
 
@@ -748,7 +765,9 @@
           <div class="three-col">
             <div class="panel">
               <div class="panel-header">
-                <div class="panel-title">Monthly Pieces Sold (Last 6 Months)</div>
+                <div class="panel-title">
+                  Monthly Pieces Sold (Last 6 Months)
+                </div>
                 <div class="panel-sub">All Dealers Combined</div>
               </div>
               <canvas id="chart-monthly" height="180"></canvas>
@@ -955,7 +974,9 @@
                   id="c-total-bottles"
                   >—</span
                 >
-                <span style="font-size: 13px; color: #888">Bottles deposited</span>
+                <span style="font-size: 13px; color: #888"
+                  >Bottles deposited</span
+                >
               </div>
             </div>
             <table>
@@ -1030,14 +1051,18 @@
         Prefer: "return=representation",
       };
 
-      const AUTH_HASH = "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
+      const AUTH_HASH =
+        "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
       function isLoggedIn() {
         return localStorage.getItem("delco_auth") === AUTH_HASH;
       }
 
       async function db(path, method = "GET", body = null) {
-        if (["POST","PATCH","DELETE"].includes(method) && !isLoggedIn()) {
-          window.location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
+        if (["POST", "PATCH", "DELETE"].includes(method) && !isLoggedIn()) {
+          window.location.replace(
+            "login.html?next=" +
+              encodeURIComponent(location.pathname.split("/").pop()),
+          );
           return;
         }
         const opts = { method, headers: h };
@@ -1157,7 +1182,8 @@
         const eEl = document.getElementById("e-dealer");
         const rEl = document.getElementById("r-dealer");
         if (eEl)
-          eEl.innerHTML = opts || '<option value="">No Dealer available</option>';
+          eEl.innerHTML =
+            opts || '<option value="">No Dealer available</option>';
         if (rEl) rEl.innerHTML = '<option value="">Select</option>' + opts;
       }
 
@@ -1235,7 +1261,8 @@
           // Customers
           document.getElementById("h-customers").textContent = customers.length;
           document.getElementById("h-bottles").textContent =
-            customers.reduce((s, c) => s + (c.bottles || 0), 0) + " bottles deposited";
+            customers.reduce((s, c) => s + (c.bottles || 0), 0) +
+            " bottles deposited";
 
           // Dealer breakdown
           const breakdown = Object.values(dealerMonth);
@@ -1294,17 +1321,14 @@
           BN_MONTHS[now.getMonth()] + " " + now.getFullYear();
 
         const labels = dealerData.map((d) => d.name);
-        const data = dealerData.map((d) => d.money);
-        const colors = [
-          "#83b2d0",
-          "#b8a7c9",
-        ];
+        const data = dealerData.map((d) => d.pieces);
+        const colors = ["#83b2d0", "#b8a7c9"];
 
         function getColorForDealer(name) {
           const dealerColors = {
             razzak: "#dc8580",
             sardar: "#95dab6",
-            mohin:  "#7f87b2",
+            mohin: "#7f87b2",
             yousuf: "#f2e6b1",
           };
 
@@ -1313,7 +1337,7 @@
 
           if (!key) return "#cccccc";
 
-          const hash = key.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
+          const hash = key.split("").reduce((a, b) => a + b.charCodeAt(0), 0);
           return colors[hash % colors.length];
         }
 
@@ -1354,7 +1378,7 @@
               tooltip: {
                 callbacks: {
                   label: (ctx) =>
-                    " " + Number(ctx.raw).toLocaleString("en-BD") + "৳",
+                    " " + Number(ctx.raw).toLocaleString("en-BD") + " pcs",
                 },
               },
             },
@@ -1369,56 +1393,79 @@
         for (let i = 5; i >= 0; i--) {
           const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
           labels.push(BN_MONTHS[d.getMonth()]);
-          monthKeys.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`);
+          monthKeys.push(
+            `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+          );
         }
 
         const oldest = monthKeys[0] + "-01";
-        const newestD = new Date(now.getFullYear(), now.getMonth()+1, 0);
-        const newest = monthKeys[monthKeys.length-1] + "-" + String(newestD.getDate()).padStart(2,"0");
+        const newestD = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        const newest =
+          monthKeys[monthKeys.length - 1] +
+          "-" +
+          String(newestD.getDate()).padStart(2, "0");
 
-        const entries = await db(`entries?date=gte.${oldest}&date=lte.${newest}&select=dealer_id,pieces,date`);
+        const entries = await db(
+          `entries?date=gte.${oldest}&date=lte.${newest}&select=dealer_id,pieces,date`,
+        );
 
-        // One dataset per dealer — pieces sold per month
-        const dealerColors = ["#0f6e56","#c30f16","#fdd808","#0000ff","#1F305E","#d97706"];
-        const datasets = dealers.map((dealer, i) => {
-          const data = monthKeys.map(mk => {
-            const [y, m] = mk.split("-");
-            const last = new Date(parseInt(y), parseInt(m), 0).getDate();
-            const from = `${y}-${m}-01`, to = `${y}-${m}-${String(last).padStart(2,"0")}`;
-            return entries
-              .filter(e => e.dealer_id === dealer.id && e.date >= from && e.date <= to)
-              .reduce((s, e) => s + e.pieces, 0);
+        const data = monthKeys.map((mk) => {
+          const [y, m] = mk.split("-");
+          const last = new Date(parseInt(y), parseInt(m), 0).getDate();
+          const from = `${y}-${m}-01`,
+            to = `${y}-${m}-${String(last).padStart(2, "0")}`;
+          const monthEntries = entries.filter(
+            (e) => e.date >= from && e.date <= to,
+          );
+          let total = 0;
+          monthEntries.forEach((e) => {
+            const d = dealers.find((x) => x.id === e.dealer_id);
+            if (d) total += e.pieces * d.price_per_piece;
           });
-          return {
-            label: dealer.name,
-            data,
-            backgroundColor: dealerColors[i % dealerColors.length],
-            borderRadius: 4,
-            borderSkipped: false,
-          };
+          return total;
         });
 
         if (monthlyChart) monthlyChart.destroy();
         const ctx = document.getElementById("chart-monthly").getContext("2d");
         monthlyChart = new Chart(ctx, {
           type: "bar",
-          data: { labels, datasets },
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Earnings",
+                data,
+                backgroundColor: "rgba(15,110,86,0.15)",
+                borderColor: "#0f6e56",
+                borderWidth: 2,
+                borderRadius: 8,
+                borderSkipped: false,
+              },
+            ],
+          },
           options: {
             responsive: true,
-            interaction: { mode: "index", intersect: false },
             plugins: {
-              legend: { position: "bottom", labels: { font: { size: 12 }, padding: 10, usePointStyle: true } },
+              legend: { display: false },
               tooltip: {
                 callbacks: {
-                  label: ctx => ` ${ctx.dataset.label}: ${Number(ctx.raw).toLocaleString("en-BD")} pcs`
-                }
-              }
+                  label: (ctx) =>
+                    " " + Number(ctx.raw).toLocaleString("en-BD") + " " + "৳",
+                },
+              },
             },
             scales: {
-              x: { stacked: true, grid: { display: false }, ticks: { font: { size: 12 } } },
-              y: { stacked: true, grid: { color: "#f0f0f0" }, ticks: { callback: v => v + " pcs", font: { size: 11 } } }
-            }
-          }
+              y: {
+                grid: { color: "#f0f0f0" },
+                ticks: {
+                  callback: (v) =>
+                    Number(v).toLocaleString("en-BD") + " " + "৳",
+                  font: { size: 11 },
+                },
+              },
+              x: { grid: { display: false }, ticks: { font: { size: 12 } } },
+            },
+          },
         });
       }
 
@@ -1454,7 +1501,8 @@
         const month = document.getElementById("r-month").value;
         const el = document.getElementById("report-output");
         if (!dealerId || !month) {
-          el.innerHTML = '<div class="empty">Please select a dealer and a month</div>';
+          el.innerHTML =
+            '<div class="empty">Please select a dealer and a month</div>';
           return;
         }
         el.innerHTML = '<div class="loader">Loading...</div>';
@@ -1584,7 +1632,14 @@
       }
 
       async function removeDealer(id, name) {
-        if (!confirm("Are you sure you want to delete " + name + "?\nAll entries for this dealer will also be deleted.")) return;
+        if (
+          !confirm(
+            "Are you sure you want to delete " +
+              name +
+              "?\nAll entries for this dealer will also be deleted.",
+          )
+        )
+          return;
         try {
           await db("entries?dealer_id=eq." + id, "DELETE");
           await db("dealers?id=eq." + id, "DELETE");
