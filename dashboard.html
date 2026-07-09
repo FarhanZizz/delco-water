@@ -713,26 +713,9 @@
           </div>
           <div class="topbar-title" id="topbar-title">Dashboard</div>
         </div>
-        <div style="display: flex; align-items: center; gap: 16px">
+        <div style="display:flex;align-items:center;gap:16px">
           <div class="topbar-date" id="topbar-date"></div>
-          <button
-            onclick="
-              localStorage.removeItem('delco_auth');
-              window.location.replace('login.html');
-            "
-            style="
-              background: none;
-              border: 1px solid #e0e0e0;
-              color: #888;
-              font-size: 13px;
-              cursor: pointer;
-              font-family: inherit;
-              padding: 6px 12px;
-              border-radius: 8px;
-            "
-          >
-            Sign out
-          </button>
+          <button onclick="localStorage.removeItem('delco_auth');localStorage.removeItem('delco_pw');window.location.replace('login.html')" style="background:none;border:1px solid #e0e0e0;color:#888;font-size:13px;cursor:pointer;font-family:inherit;padding:6px 12px;border-radius:8px">Sign out</button>
         </div>
       </div>
 
@@ -765,9 +748,7 @@
           <div class="three-col">
             <div class="panel">
               <div class="panel-header">
-                <div class="panel-title">
-                  Monthly Pieces Sold (Last 6 Months)
-                </div>
+                <div class="panel-title">Monthly Pieces Sold (Last 6 Months)</div>
                 <div class="panel-sub">All Dealers Combined</div>
               </div>
               <canvas id="chart-monthly" height="180"></canvas>
@@ -974,9 +955,7 @@
                   id="c-total-bottles"
                   >—</span
                 >
-                <span style="font-size: 13px; color: #888"
-                  >Bottles deposited</span
-                >
+                <span style="font-size: 13px; color: #888">Bottles deposited</span>
               </div>
             </div>
             <table>
@@ -1051,28 +1030,72 @@
         Prefer: "return=representation",
       };
 
-      const AUTH_HASH =
-        "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
+      const AUTH_HASH = "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
+      const EDGE_FN_URL = SUPABASE_URL + "/functions/v1/secure-write";
+
       function isLoggedIn() {
         return localStorage.getItem("delco_auth") === AUTH_HASH;
       }
 
+      // Parses "table?column=eq.value" or "table?column=in.(a,b,c)" into { table, filter }
+      function parsePathForWrite(path) {
+        const [table, query] = path.split("?");
+        if (!query) return { table, filter: null };
+        const params = new URLSearchParams(query);
+        for (const [key, val] of params.entries()) {
+          if (key === "select") continue;
+          if (val.startsWith("eq.")) {
+            return { table, filter: { column: key, value: val.slice(3) } };
+          }
+          if (val.startsWith("in.")) {
+            const raw = val.slice(3).replace(/^\(|\)$/g, "");
+            return { table, filter: { column: key, value: raw.split(",") } };
+          }
+        }
+        return { table, filter: null };
+      }
+
       async function db(path, method = "GET", body = null) {
-        if (["POST", "PATCH", "DELETE"].includes(method) && !isLoggedIn()) {
-          window.location.replace(
-            "login.html?next=" +
-              encodeURIComponent(location.pathname.split("/").pop()),
-          );
+        // Reads go straight to Supabase with the read-only anon key
+        if (method === "GET") {
+          const r = await fetch(SUPABASE_URL + "/rest/v1/" + path, { headers: h });
+          if (!r.ok) throw new Error(await r.text());
+          return r.status === 204 ? null : r.json();
+        }
+
+        // Writes require login and go through the secure Edge Function
+        if (!isLoggedIn()) {
+          window.location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
           return;
         }
-        const opts = { method, headers: h };
-        if (body) opts.body = JSON.stringify(body);
-        const r = await fetch(SUPABASE_URL + "/rest/v1/" + path, opts);
+
+        const password = localStorage.getItem("delco_pw") || "";
+        const actionMap = { POST: "insert", PATCH: "update", DELETE: "delete" };
+        const { table, filter } = parsePathForWrite(path);
+
+        const r = await fetch(EDGE_FN_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            table,
+            action: actionMap[method],
+            payload: body,
+            filter,
+            password,
+          }),
+        });
+
         if (!r.ok) {
-          const e = await r.text();
-          throw new Error(e);
+          const errBody = await r.json().catch(() => ({}));
+          if (r.status === 401) {
+            window.location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
+            return;
+          }
+          throw new Error(errBody.error || "Request failed");
         }
-        return r.status === 204 ? null : r.json();
+
+        const json = await r.json();
+        return json.data;
       }
 
       function showToast(msg, isError = false) {
@@ -1182,8 +1205,7 @@
         const eEl = document.getElementById("e-dealer");
         const rEl = document.getElementById("r-dealer");
         if (eEl)
-          eEl.innerHTML =
-            opts || '<option value="">No Dealer available</option>';
+          eEl.innerHTML = opts || '<option value="">No Dealer available</option>';
         if (rEl) rEl.innerHTML = '<option value="">Select</option>' + opts;
       }
 
@@ -1261,8 +1283,7 @@
           // Customers
           document.getElementById("h-customers").textContent = customers.length;
           document.getElementById("h-bottles").textContent =
-            customers.reduce((s, c) => s + (c.bottles || 0), 0) +
-            " bottles deposited";
+            customers.reduce((s, c) => s + (c.bottles || 0), 0) + " bottles deposited";
 
           // Dealer breakdown
           const breakdown = Object.values(dealerMonth);
@@ -1322,13 +1343,16 @@
 
         const labels = dealerData.map((d) => d.name);
         const data = dealerData.map((d) => d.pieces);
-        const colors = ["#83b2d0", "#b8a7c9"];
+        const colors = [
+          "#83b2d0",
+          "#b8a7c9",
+        ];
 
         function getColorForDealer(name) {
           const dealerColors = {
             razzak: "#dc8580",
             sardar: "#95dab6",
-            mohin: "#7f87b2",
+            mohin:  "#7f87b2",
             yousuf: "#f2e6b1",
           };
 
@@ -1337,7 +1361,7 @@
 
           if (!key) return "#cccccc";
 
-          const hash = key.split("").reduce((a, b) => a + b.charCodeAt(0), 0);
+          const hash = key.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
           return colors[hash % colors.length];
         }
 
@@ -1393,36 +1417,30 @@
         for (let i = 5; i >= 0; i--) {
           const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
           labels.push(BN_MONTHS[d.getMonth()]);
-          monthKeys.push(
-            `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
-          );
+          monthKeys.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`);
         }
 
         const oldest = monthKeys[0] + "-01";
-        const newestD = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-        const newest =
-          monthKeys[monthKeys.length - 1] +
-          "-" +
-          String(newestD.getDate()).padStart(2, "0");
+        const newestD = new Date(now.getFullYear(), now.getMonth()+1, 0);
+        const newest = monthKeys[monthKeys.length-1] + "-" + String(newestD.getDate()).padStart(2,"0");
 
-        const entries = await db(
-          `entries?date=gte.${oldest}&date=lte.${newest}&select=dealer_id,pieces,date`,
-        );
+        const entries = await db(`entries?date=gte.${oldest}&date=lte.${newest}&select=dealer_id,pieces,date`);
 
-        const data = monthKeys.map((mk) => {
+        const moneyData = [];
+        const piecesData = [];
+        monthKeys.forEach(mk => {
           const [y, m] = mk.split("-");
           const last = new Date(parseInt(y), parseInt(m), 0).getDate();
-          const from = `${y}-${m}-01`,
-            to = `${y}-${m}-${String(last).padStart(2, "0")}`;
-          const monthEntries = entries.filter(
-            (e) => e.date >= from && e.date <= to,
-          );
-          let total = 0;
-          monthEntries.forEach((e) => {
-            const d = dealers.find((x) => x.id === e.dealer_id);
-            if (d) total += e.pieces * d.price_per_piece;
+          const from = `${y}-${m}-01`, to = `${y}-${m}-${String(last).padStart(2,"0")}`;
+          const monthEntries = entries.filter(e => e.date >= from && e.date <= to);
+          let money = 0, pieces = 0;
+          monthEntries.forEach(e => {
+            const d = dealers.find(x => x.id === e.dealer_id);
+            pieces += e.pieces;
+            if (d) money += e.pieces * d.price_per_piece;
           });
-          return total;
+          moneyData.push(money);
+          piecesData.push(pieces);
         });
 
         if (monthlyChart) monthlyChart.destroy();
@@ -1431,17 +1449,15 @@
           type: "bar",
           data: {
             labels,
-            datasets: [
-              {
-                label: "Earnings",
-                data,
-                backgroundColor: "rgba(15,110,86,0.15)",
-                borderColor: "#0f6e56",
-                borderWidth: 2,
-                borderRadius: 8,
-                borderSkipped: false,
-              },
-            ],
+            datasets: [{
+              label: "Earnings",
+              data: moneyData,
+              backgroundColor: "rgba(15,110,86,0.15)",
+              borderColor: "#0f6e56",
+              borderWidth: 2,
+              borderRadius: 8,
+              borderSkipped: false,
+            }]
           },
           options: {
             responsive: true,
@@ -1449,23 +1465,19 @@
               legend: { display: false },
               tooltip: {
                 callbacks: {
-                  label: (ctx) =>
-                    " " + Number(ctx.raw).toLocaleString("en-BD") + " " + "৳",
-                },
-              },
+                  label: ctx => {
+                    const money = Number(ctx.raw).toLocaleString("en-BD");
+                    const pcs = Number(piecesData[ctx.dataIndex]).toLocaleString("en-BD");
+                    return [` ${money}৳`, ` ${pcs} pcs`];
+                  }
+                }
+              }
             },
             scales: {
-              y: {
-                grid: { color: "#f0f0f0" },
-                ticks: {
-                  callback: (v) =>
-                    Number(v).toLocaleString("en-BD") + " " + "৳",
-                  font: { size: 11 },
-                },
-              },
               x: { grid: { display: false }, ticks: { font: { size: 12 } } },
-            },
-          },
+              y: { grid: { color: "#f0f0f0" }, ticks: { callback: v => Number(v).toLocaleString("en-BD") + "৳", font: { size: 11 } } }
+            }
+          }
         });
       }
 
@@ -1501,8 +1513,7 @@
         const month = document.getElementById("r-month").value;
         const el = document.getElementById("report-output");
         if (!dealerId || !month) {
-          el.innerHTML =
-            '<div class="empty">Please select a dealer and a month</div>';
+          el.innerHTML = '<div class="empty">Please select a dealer and a month</div>';
           return;
         }
         el.innerHTML = '<div class="loader">Loading...</div>';
@@ -1632,14 +1643,7 @@
       }
 
       async function removeDealer(id, name) {
-        if (
-          !confirm(
-            "Are you sure you want to delete " +
-              name +
-              "?\nAll entries for this dealer will also be deleted.",
-          )
-        )
-          return;
+        if (!confirm("Are you sure you want to delete " + name + "?\nAll entries for this dealer will also be deleted.")) return;
         try {
           await db("entries?dealer_id=eq." + id, "DELETE");
           await db("dealers?id=eq." + id, "DELETE");

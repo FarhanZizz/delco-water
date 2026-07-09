@@ -95,6 +95,7 @@
     const hashed = await sha256(pw);
     if (hashed === HASH) {
       localStorage.setItem(TOKEN_KEY, HASH);
+      localStorage.setItem("delco_pw", pw);
       const dest = new URLSearchParams(location.search).get("next") || "index.html";
       window.location.replace(dest);
     } else {
