@@ -121,26 +121,51 @@
         background: #f0f0f0;
         margin: 14px 0;
       }
-      .dealer-mini {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 6px 0;
+      .dealer-table {
+        width: 100%;
+        border-collapse: collapse;
       }
-      .dealer-mini-name {
-        font-size: 14px;
-        color: #555;
-        font-weight: 500;
-      }
-      .dealer-mini-amount {
-        font-size: 14px;
+      .dealer-table th {
+        font-size: 11px;
         font-weight: 700;
-        color: #0f6e56;
+        color: #aaa;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 0 0 8px;
+        text-align: left;
+        border-bottom: 1.5px solid #eee;
       }
-      .dealer-mini-zero {
+      .dealer-table th.num {
+        text-align: right;
+      }
+      .dealer-table td {
+        padding: 10px 0;
         font-size: 14px;
+        border-bottom: 1px solid #f2f2f2;
+        vertical-align: middle;
+      }
+      .dealer-table tr:last-child td {
+        border-bottom: none;
+      }
+      .dealer-table .dealer-name-cell {
+        font-weight: 600;
+        color: #333;
+      }
+      .dealer-table .num-cell {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .dealer-table .pieces-cell {
+        color: #333;
+        font-weight: 700;
+      }
+      .dealer-table .earnings-cell {
+        color: #0f6e56;
+        font-weight: 700;
+      }
+      .dealer-table .dash-cell {
+        color: #ccc;
         font-weight: 500;
-        color: #bbb;
       }
 
       .launcher {
@@ -487,23 +512,25 @@
 
       function renderSummary({ dealers, monthEntries }) {
         let grandTotal = 0;
-        const rows = dealers
+        const dealerData = dealers
           .map((d) => {
             const dEntries = monthEntries.filter((e) => e.dealer_id === d.id);
             const pieces = dEntries.reduce((s, e) => s + e.pieces, 0);
             const total = pieces * d.price_per_piece;
             grandTotal += total;
-            if (pieces === 0) return null;
-            return `<div class="dealer-mini">
-        <div class="dealer-mini-name">${d.name}</div>
-       ${
-         d.price_per_piece > 0
-           ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight:bold">${fmt(pieces)} pcs</div></div>`
-           : `<div style="font-size:14px;font-weight:700;color:#000">${fmt(pieces)} pcs</div>`
-       }
-</div>`;
+            return { name: d.name, pieces, total };
           })
-          .filter(Boolean)
+          .filter((d) => d.pieces > 0)
+          .sort((a, b) => b.total - a.total);
+
+        const rows = dealerData
+          .map(
+            (d) => `<tr>
+        <td class="dealer-name-cell">${d.name}</td>
+        <td class="num-cell pieces-cell">${fmt(d.pieces)}</td>
+        <td class="num-cell earnings-cell">${fmt(d.total)}৳</td>
+      </tr>`,
+          )
           .join("");
 
         document.getElementById("total-amount").textContent =
@@ -511,7 +538,18 @@
         document.getElementById("total-sub").textContent =
           "All Dealers Combined";
         document.getElementById("dealer-breakdown").innerHTML =
-          rows || '<div class="loader-text">No dealers</div>';
+          dealerData.length
+            ? `<table class="dealer-table">
+              <thead>
+                <tr>
+                  <th>Dealer</th>
+                  <th class="num">Pieces</th>
+                  <th class="num">Earnings</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>`
+            : '<div class="loader-text">No entries this month</div>';
       }
 
       function switchSummaryMonth(offset) {
