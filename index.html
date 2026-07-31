@@ -57,6 +57,34 @@
         margin-top: 5px;
       }
 
+      .month-toggle {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+        max-width: 420px;
+        padding: 0 20px;
+        margin-bottom: 14px;
+      }
+      .month-toggle-btn {
+        flex: 1;
+        padding: 10px 6px;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+        border-radius: 12px;
+        border: 1.5px solid #d0d0d0;
+        background: #fff;
+        color: #666;
+        cursor: pointer;
+        transition: all 0.18s;
+        font-family: inherit;
+      }
+      .month-toggle-btn.active {
+        background: #0f6e56;
+        color: #fff;
+        border-color: #0f6e56;
+      }
+
       .summary-section {
         width: 100%;
         max-width: 420px;
@@ -265,10 +293,27 @@
       <p>Business Management</p>
     </div>
 
+    <div class="month-toggle">
+      <button
+        class="month-toggle-btn active"
+        id="btn-this-month"
+        onclick="switchSummaryMonth(0)"
+      >
+        This Month
+      </button>
+      <button
+        class="month-toggle-btn"
+        id="btn-last-month"
+        onclick="switchSummaryMonth(1)"
+      >
+        Last Month
+      </button>
+    </div>
+
     <div class="summary-section">
       <div class="summary-card">
         <div class="summary-card-label" id="summary-label">
-          এই Monthের Total Owed
+          This Month — Total Owed
         </div>
         <div class="summary-card-value" id="total-amount">Loading...</div>
         <div class="summary-card-sub" id="total-sub">All Dealers Combined</div>
@@ -310,7 +355,7 @@
         <div class="btn-arrow">&#8250;</div>
       </a>
       <a class="launch-btn" href="caps.html">
-        <div class="btn-icon" style="background:#fef3e2">&#129523;</div>
+        <div class="btn-icon" style="background: #fef3e2">&#129523;</div>
         <div class="btn-text">
           <div class="btn-title">Jar Cap Stock</div>
           <div class="btn-sub">Purchases, usage & stock tracking</div>
@@ -320,9 +365,25 @@
     </div>
 
     <div class="footer">Delco Water &copy; 2026</div>
-  <div style="margin-top:12px;padding-bottom:20px">
-    <button onclick="localStorage.removeItem('delco_auth');localStorage.removeItem('delco_pw');window.location.replace('login.html')" style="background:none;border:none;color:#bbb;font-size:13px;cursor:pointer;font-family:inherit">Sign out</button>
-  </div>
+    <div style="margin-top: 12px; padding-bottom: 20px">
+      <button
+        onclick="
+          localStorage.removeItem('delco_auth');
+          localStorage.removeItem('delco_pw');
+          window.location.replace('login.html');
+        "
+        style="
+          background: none;
+          border: none;
+          color: #bbb;
+          font-size: 13px;
+          cursor: pointer;
+          font-family: inherit;
+        "
+      >
+        Sign out
+      </button>
+    </div>
 
     <script>
       if (window.innerWidth >= 1024) window.location.replace("dashboard.html");
@@ -349,15 +410,16 @@
         return Number(n).toLocaleString("en-BD");
       }
 
-      function currentMonthRange() {
+      function monthRange(offset = 0) {
         const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        const last = new Date(y, now.getMonth() + 1, 0).getDate();
+        const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const last = new Date(y, d.getMonth() + 1, 0).getDate();
         return { from: `${y}-${m}-01`, to: `${y}-${m}-${last}` };
       }
 
-      function currentMonthLabel() {
+      function monthLabel(offset = 0) {
         const names = [
           "January",
           "February",
@@ -373,7 +435,8 @@
           "December",
         ];
         const now = new Date();
-        return names[now.getMonth()] + " " + now.getFullYear();
+        const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+        return names[d.getMonth()] + " " + d.getFullYear();
       }
 
       // ── CACHE ──────────────────────────────────────────
@@ -384,56 +447,111 @@
         return _dealers;
       }
 
-      // ── LOAD ALL — single parallel fetch ───────────────
-      async function loadAll() {
-        try {
-          const now = new Date();
-          function dateStr(d) {
-            return d.getFullYear() + "-" +
-              String(d.getMonth() + 1).padStart(2, "0") + "-" +
-              String(d.getDate()).padStart(2, "0");
-          }
-          const todayStr = dateStr(now);
-          const yest = new Date(now); yest.setDate(yest.getDate() - 1);
-          const yestStr = dateStr(yest);
-          const { from, to } = currentMonthRange();
+      // ── SUMMARY CARD — month aware, cached per offset ──
+      let _summaryCache = {};
+      let _currentOffset = 0;
 
-          // Single Promise.all — 4 calls in parallel instead of 5 sequential
-          const [dealers, monthEntries, todayEntries, yestEntries] = await Promise.all([
+      async function loadSummary(offset = 0) {
+        try {
+          document.getElementById("summary-label").textContent =
+            monthLabel(offset) + " — Total Earnings";
+
+          if (_summaryCache[offset]) {
+            renderSummary(_summaryCache[offset]);
+            return;
+          }
+
+          document.getElementById("total-amount").textContent = "Loading...";
+          document.getElementById("dealer-breakdown").innerHTML =
+            '<div class="loader-text">Loading...</div>';
+
+          const { from, to } = monthRange(offset);
+          const [dealers, monthEntries] = await Promise.all([
             getDealers(),
-            db(`entries?date=gte.${from}&date=lte.${to}&select=dealer_id,pieces`),
-            db("entries?date=eq." + todayStr + "&select=dealer_id,pieces"),
-            db("entries?date=eq." + yestStr + "&select=dealer_id,pieces"),
+            db(
+              `entries?date=gte.${from}&date=lte.${to}&select=dealer_id,pieces`,
+            ),
           ]);
 
-          // ── Monthly summary ──
-          let grandTotal = 0;
-          const rows = dealers.map((d) => {
+          const data = { dealers, monthEntries };
+          _summaryCache[offset] = data;
+          renderSummary(data);
+        } catch (e) {
+          document.getElementById("total-amount").textContent = "—";
+          document.getElementById("dealer-breakdown").innerHTML =
+            '<div class="loader-text" style="color:#c0392b;font-size:11px;word-break:break-all;padding:8px">DEBUG ERROR: ' +
+            (e && e.message ? e.message : String(e)) +
+            "</div>";
+        }
+      }
+
+      function renderSummary({ dealers, monthEntries }) {
+        let grandTotal = 0;
+        const rows = dealers
+          .map((d) => {
             const dEntries = monthEntries.filter((e) => e.dealer_id === d.id);
             const pieces = dEntries.reduce((s, e) => s + e.pieces, 0);
             const total = pieces * d.price_per_piece;
             grandTotal += total;
-             return `<div class="dealer-mini">
-  <div class="dealer-mini-name">${d.name}</div>
-  ${
-    pieces > 0
-      ? d.price_per_piece > 0
-        ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight:bold">${fmt(pieces)} pcs</div></div>`
-        : `<div style="font-size:14px;font-weight:700;color:#000">${fmt(pieces)} pcs</div>`
-      : `<div class="dealer-mini-zero">No entries</div>`
-  }
+            if (pieces === 0) return null;
+            return `<div class="dealer-mini">
+        <div class="dealer-mini-name">${d.name}</div>
+       ${
+         d.price_per_piece > 0
+           ? `<div style="text-align:right"><div class="dealer-mini-amount">${fmt(total)}৳</div><div style="font-size:12px;color:#000000;margin-top:1px;font-weight:bold">${fmt(pieces)} pcs</div></div>`
+           : `<div style="font-size:14px;font-weight:700;color:#000">${fmt(pieces)} pcs</div>`
+       }
 </div>`;
-            })
-            .join("");
+          })
+          .filter(Boolean)
+          .join("");
 
-          document.getElementById("summary-label").textContent = currentMonthLabel() + " — Total Earnings";
-          document.getElementById("total-amount").textContent = fmt(grandTotal) + "৳";
-          document.getElementById("total-sub").textContent = "All Dealers Combined";
-          document.getElementById("dealer-breakdown").innerHTML = rows || '<div class="loader-text">No dealers</div>';
+        document.getElementById("total-amount").textContent =
+          fmt(grandTotal) + "৳";
+        document.getElementById("total-sub").textContent =
+          "All Dealers Combined";
+        document.getElementById("dealer-breakdown").innerHTML =
+          rows || '<div class="loader-text">No dealers</div>';
+      }
 
-          // ── Today / Yesterday ──
+      function switchSummaryMonth(offset) {
+        _currentOffset = offset;
+        document
+          .getElementById("btn-this-month")
+          .classList.toggle("active", offset === 0);
+        document
+          .getElementById("btn-last-month")
+          .classList.toggle("active", offset === 1);
+        loadSummary(offset);
+      }
+
+      // ── TODAY / YESTERDAY — always current, independent of summary toggle ──
+      async function loadDaily() {
+        try {
+          const now = new Date();
+          function dateStr(d) {
+            return (
+              d.getFullYear() +
+              "-" +
+              String(d.getMonth() + 1).padStart(2, "0") +
+              "-" +
+              String(d.getDate()).padStart(2, "0")
+            );
+          }
+          const todayStr = dateStr(now);
+          const yest = new Date(now);
+          yest.setDate(yest.getDate() - 1);
+          const yestStr = dateStr(yest);
+
+          const [dealers, todayEntries, yestEntries] = await Promise.all([
+            getDealers(),
+            db("entries?date=eq." + todayStr + "&select=dealer_id,pieces"),
+            db("entries?date=eq." + yestStr + "&select=dealer_id,pieces"),
+          ]);
+
           function calc(ents) {
-            let pieces = 0, money = 0;
+            let pieces = 0,
+              money = 0;
             ents.forEach((e) => {
               const d = dealers.find((x) => x.id === e.dealer_id);
               pieces += e.pieces;
@@ -444,21 +562,27 @@
           const td = calc(todayEntries);
           const yd = calc(yestEntries);
 
-          document.getElementById("today-pieces").textContent = fmt(td.pieces) + " pcs";
-          document.getElementById("today-money").textContent = td.pieces > 0 ? fmt(td.money) + "৳" : "";
-          document.getElementById("today-money").className = td.pieces > 0 ? "daily-card-money" : "daily-card-zero";
-          document.getElementById("yest-pieces").textContent = fmt(yd.pieces) + " pcs";
-          document.getElementById("yest-money").textContent = yd.pieces > 0 ? fmt(yd.money) + "৳" : "";
-          document.getElementById("yest-money").className = yd.pieces > 0 ? "daily-card-money" : "daily-card-zero";
-
+          document.getElementById("today-pieces").textContent =
+            fmt(td.pieces) + " pcs";
+          document.getElementById("today-money").textContent =
+            td.pieces > 0 ? fmt(td.money) + "৳" : "";
+          document.getElementById("today-money").className =
+            td.pieces > 0 ? "daily-card-money" : "daily-card-zero";
+          document.getElementById("yest-pieces").textContent =
+            fmt(yd.pieces) + " pcs";
+          document.getElementById("yest-money").textContent =
+            yd.pieces > 0 ? fmt(yd.money) + "৳" : "";
+          document.getElementById("yest-money").className =
+            yd.pieces > 0 ? "daily-card-money" : "daily-card-zero";
         } catch (e) {
-          document.getElementById("total-amount").textContent = "—";
-          document.getElementById("dealer-breakdown").innerHTML = '<div class="loader-text">Something went wrong</div>';
-          ["today-pieces", "yest-pieces"].forEach((id) => (document.getElementById(id).textContent = "—"));
+          ["today-pieces", "yest-pieces"].forEach(
+            (id) => (document.getElementById(id).textContent = "—"),
+          );
         }
       }
 
-      loadAll();
+      loadSummary(0);
+      loadDaily();
     </script>
   </body>
 </html>
