@@ -1,75 +1,93 @@
-# 💧 Delco Water — Business Management App
+# 💧 Delco Water — Business Management System
 
-A mobile-first web app built for a small water bottle business in Chattogram, Bangladesh. Simple enough for non-technical daily use, with a full analytics dashboard for desktop and tablet.
+A full-stack business management application built for a small water bottle distribution business in Chattogram, Bangladesh. Designed for daily use by a non-technical business owner, with a companion analytics dashboard for desktop and tablet use.
 
 ---
 
-> ## ⚠️ IMPORTANT — LIVE PRODUCTION APP
+> ## ⚠️ Live Production Application
 >
-> **This is a real, actively used business application.** A real business in Chattogram, Bangladesh relies on this app daily to track sales, dealers, and customers.
-> Built for a hardworking mom running a local water business in Chattogram, Bangladesh. Every feature was designed to be simple, fast, and stress-free to use.
-> 
-> **If you are a recruiter, developer, or anyone reviewing this project:**
-> - ✅ You are welcome to browse the code, read the schema, and explore the UI
-> - ✅ You may add test data to see how things work
-> - ❌ **DO NOT edit, delete, or tamper with any existing data**
-> - ❌ **DO NOT delete dealers, customers, or entries that are already there**
+> This is a real application, actively used daily by a real business.
 >
-> Any data you add for testing, please delete it yourself before leaving. The live site is at **[delco-water.netlify.app](https://delco-water.netlify.app)** and is used by a real person every day.
+> - ✅ Feel free to browse the code, explore the UI, and read the architecture
+> - ❌ Please do not attempt to modify, delete, or tamper with existing data
+> - ❌ Please do not attempt to bypass the write-access controls
 >
-> **Treat it like you would someone else's production database — with respect.**
+> All write operations are gated behind authentication and a server-side Edge Function — see [Security](#security) below for how this is enforced.
+
+---
+
+## Overview
+
+Delco Water replaced a paper ledger system with a lightweight web app that requires no installation, no accounts to manage, and works entirely from a phone browser. It has since grown into a small suite of tools covering sales tracking, customer management, inventory, and analytics — while staying simple enough for a non-technical owner to use unassisted.
 
 ---
 
 ## Features
 
-### 🏠 Home Screen (Mobile — `index.html`)
+### 📱 Mobile App (primary interface)
 
-- Current month's total earnings across all dealers combined
-- Per-dealer breakdown with piece count and money
+**Home (`index.html`)**
+- Current month's total earnings across all dealers
+- Per-dealer breakdown — pieces sold and money earned
 - Today's and yesterday's sales at a glance
-- Quick-access buttons to dealer accounts and customer list
-- Auto-redirects to dashboard on screens ≥ 1024px
+- Auto-redirects desktop-sized screens to the dashboard
+
+**Dealer Accounts (`dealers.html`)**
+- Add/remove dealers with individual per-piece rates
+- Daily sales entry, defaults to today's date
+- Same-day entries automatically merge in reports
+- Monthly report per dealer with per-entry delete
+
+**Customer Directory (`customers.html`)**
+- Full CRUD — name, address, phone, price per piece, bottle deposit count
+- One-tap call and WhatsApp actions
+- Search by name, sorted by price (highest-paying first)
+- Live totals for customer count and bottles deployed in the field
+
+**Jar Cap Inventory (`caps.html`)**
+- Logs bulk cap purchases (date + quantity)
+- Auto-calculates remaining stock from purchases minus bottles sold
+- Month-based usage breakdown with average daily consumption
+- Automatic low-stock alert at a configurable threshold
+- Flags mismatches between caps used and bottles sold to catch waste
 
 ### 🖥️ Desktop / Tablet Dashboard (`dashboard.html`)
+- Collapsible sidebar navigation, responsive down to tablet width (tested on Galaxy Z Fold 4 unfolded)
+- Stat cards: monthly total, today/yesterday sales, customer count
+- 6-month sales trend chart and a dealer-share pie chart (Chart.js)
+- Full dealer comparison table and a live recent-entries feed with delete
+- Same login-gated write protections as the mobile app
 
-- Sidebar navigation — collapsible with hamburger menu on tablet
-- Fully responsive across Tablets and Desktop
-- **Home** — 4 stat cards, 6-month bar chart, dealer share pie chart, dealer comparison table, recent entries with delete
-- **Entry** — add daily sales entries per dealer
-- **Report** — monthly report per dealer with merged same-day entries and per-entry delete
-- **Manage Dealers** — add and remove dealers
-- **Customer List** — searchable table with call, WhatsApp, edit, delete
+### 🔐 Authentication (`login.html`)
+- Single shared password, SHA-256 hashed client-side, verified server-side
+- No accounts, no session expiry — session persists via localStorage so the primary user never has to re-login
+- The site itself is fully public and browsable; only write operations require authentication
 
-### 🏪 Dealer Accounts (`dealers.html`)
+---
 
-- Add and remove dealers with custom per-piece rates
-- Daily piece count entry — defaults to today's date
-- Same-day entries automatically merged in report view
-- Monthly report per dealer — total pieces, rate, total money owed
-- Delete individual entries
+## Security
 
-### 👥 Customer Directory (`customers.html`)
+This app has no traditional backend server, so protecting real data required a specific architecture:
 
-- Add, edit, and remove customers
-- Fields: name, address, phone, price per piece, bottle deposit count
-- One-tap call and WhatsApp buttons
-- Search by name
-- Always sorted by price descending (highest-paying customer first)
-- Summary bar showing total customers and total bottles out in the field
+- **Reads are public** — anyone can view live data through the Supabase anon key, same as any client-side app
+- **Writes are gated** — every insert, update, and delete request is routed through a **Supabase Edge Function** (`supabase/functions/secure-write`), which:
+  - Runs entirely server-side
+  - Holds the Supabase **service role key**, which is never exposed to the browser or committed to the repo
+  - Verifies a password against a server-side environment secret before performing any write
+- **Row Level Security (RLS)** is enabled on every table, restricting the public anon key to read-only access at the database level — independent of anything the frontend does
+- The result: even if someone extracts the anon key from this public repo, they can only read data, never modify it. Only requests that pass through the Edge Function with the correct password can write.
 
 ---
 
 ## Tech Stack
 
-| Layer    | Technology                                     |
-| -------- | ---------------------------------------------- |
-| Frontend | Vanilla HTML, CSS, JavaScript                  |
-| Charts   | [Chart.js 4.4](https://www.chartjs.org/)       |
-| Database | [Supabase](https://supabase.com) (PostgreSQL)  |
-| Hosting  | [Netlify](https://netlify.com) (drag and drop) |
-
-No frameworks, no build step, no dependencies beyond Chart.js. Four HTML files and a database.
+| Layer | Technology |
+|---|---|
+| Frontend | Vanilla HTML, CSS, JavaScript — no framework, no build step |
+| Charts | [Chart.js 4.4](https://www.chartjs.org/) |
+| Database | [Supabase](https://supabase.com) (PostgreSQL) |
+| Backend | Supabase Edge Functions (Deno) |
+| Hosting | [Netlify](https://netlify.com) |
 
 ---
 
@@ -77,31 +95,34 @@ No frameworks, no build step, no dependencies beyond Chart.js. Four HTML files a
 
 ```
 delco-water/
-├── index.html        # Mobile home — auto-redirects desktop to dashboard
-├── dashboard.html    # Desktop/tablet analytics dashboard
-├── dealers.html      # Mobile dealer entry and reporting
-├── customers.html    # Mobile customer directory
-├── schema.sql        # Supabase database schema
+├── index.html                          # Mobile home — auto-redirects desktop to dashboard
+├── dashboard.html                      # Desktop/tablet analytics dashboard
+├── dealers.html                        # Dealer entry and reporting
+├── customers.html                      # Customer directory
+├── caps.html                           # Jar cap inventory tracking
+├── login.html                          # Password authentication
+├── _headers                            # Netlify cache-control headers
+├── schema.sql                          # Supabase database schema
+├── supabase/
+│   └── functions/
+│       └── secure-write/
+│           ├── index.ts                # Edge Function — gates all writes
+│           └── DEPLOY.md               # Deployment instructions
 └── README.md
 ```
 
----
-
-## Database Schema
-
-See [`schema.sql`](./schema.sql) for the full schema.
-
-| Table       | Purpose                                         |
-| ----------- | ----------------------------------------------- |
-| `dealers`   | Dealer names and per-piece rates                |
-| `entries`   | Daily piece count entries per dealer            |
-| `customers` | Customer directory with contact and bottle info |
-
----
-
 ## Design Decisions
 
-- **No login** — internal app used by a wholesome mom who can't bother to remember id passwords :D
-- **No framework** — vanilla JS kept simple for easy maintenance and zero build tooling
-- **Supabase** — reliable cloud Postgres, free tier sufficient for this scale
-- **Netlify Drop** — zero-config deployment, no CLI or CI pipeline needed
+- **No framework** — kept the stack minimal for fast iteration and zero build tooling, appropriate for the app's scope
+- **No login for reads** — the owner shouldn't need an account to check her own numbers; only mutations are protected
+- **Edge Function over exposing service keys** — the only way to safely gate writes without a traditional server
+- **In-memory caching for dealer data** — dealer records rarely change but were being re-fetched on every navigation; caching cut redundant API calls significantly
+- **Parallel data fetching** — dashboard and home screen combine multiple queries into single `Promise.all` calls rather than sequential requests
+- **Month-scoped views throughout** — avoids long scrolling lists and keeps every report digestible for daily use
+- **Same-day entry merging** — duplicate entries on one date collapse into a single row in reports, matching how the business actually thinks about a day's sales
+
+---
+
+## Background
+
+Originally built to digitize a paper-based sales ledger, this project evolved iteratively based on direct feedback from the business owner — features were added, removed, and reshaped multiple times based on real daily usage rather than upfront specification. The jar cap inventory system and authentication layer were both added after the core app had already been in production use for weeks.
