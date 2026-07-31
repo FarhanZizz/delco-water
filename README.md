@@ -27,31 +27,28 @@ Delco Water replaced a paper ledger system with a lightweight web app that requi
 ### 📱 Mobile App (primary interface)
 
 **Home (`index.html`)**
+
 - Current month's total earnings across all dealers
 - Per-dealer breakdown — pieces sold and money earned
 - Today's and yesterday's sales at a glance
 - Auto-redirects desktop-sized screens to the dashboard
 
 **Dealer Accounts (`dealers.html`)**
+
 - Add/remove dealers with individual per-piece rates
 - Daily sales entry, defaults to today's date
 - Same-day entries automatically merge in reports
 - Monthly report per dealer with per-entry delete
 
 **Customer Directory (`customers.html`)**
+
 - Full CRUD — name, address, phone, price per piece, bottle deposit count
 - One-tap call and WhatsApp actions
 - Search by name, sorted by price (highest-paying first)
 - Live totals for customer count and bottles deployed in the field
 
-**Jar Cap Inventory (`caps.html`)**
-- Logs bulk cap purchases (date + quantity)
-- Auto-calculates remaining stock from purchases minus bottles sold
-- Month-based usage breakdown with average daily consumption
-- Automatic low-stock alert at a configurable threshold
-- Flags mismatches between caps used and bottles sold to catch waste
-
 ### 🖥️ Desktop / Tablet Dashboard (`dashboard.html`)
+
 - Collapsible sidebar navigation, responsive down to tablet width (tested on Galaxy Z Fold 4 unfolded)
 - Stat cards: monthly total, today/yesterday sales, customer count
 - 6-month sales trend chart and a dealer-share pie chart (Chart.js)
@@ -59,6 +56,7 @@ Delco Water replaced a paper ledger system with a lightweight web app that requi
 - Same login-gated write protections as the mobile app
 
 ### 🔐 Authentication (`login.html`)
+
 - Single shared password, SHA-256 hashed client-side, verified server-side
 - No accounts, no session expiry — session persists via localStorage so the primary user never has to re-login
 - The site itself is fully public and browsable; only write operations require authentication
@@ -81,13 +79,13 @@ This app has no traditional backend server, so protecting real data required a s
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
+| Layer    | Technology                                                  |
+| -------- | ----------------------------------------------------------- |
 | Frontend | Vanilla HTML, CSS, JavaScript — no framework, no build step |
-| Charts | [Chart.js 4.4](https://www.chartjs.org/) |
-| Database | [Supabase](https://supabase.com) (PostgreSQL) |
-| Backend | Supabase Edge Functions (Deno) |
-| Hosting | [Netlify](https://netlify.com) |
+| Charts   | [Chart.js 4.4](https://www.chartjs.org/)                    |
+| Database | [Supabase](https://supabase.com) (PostgreSQL)               |
+| Backend  | Supabase Edge Functions (Deno)                              |
+| Hosting  | [Netlify](https://netlify.com)                              |
 
 ---
 
@@ -99,7 +97,6 @@ delco-water/
 ├── dashboard.html                      # Desktop/tablet analytics dashboard
 ├── dealers.html                        # Dealer entry and reporting
 ├── customers.html                      # Customer directory
-├── caps.html                           # Jar cap inventory tracking
 ├── login.html                          # Password authentication
 ├── _headers                            # Netlify cache-control headers
 ├── schema.sql                          # Supabase database schema
