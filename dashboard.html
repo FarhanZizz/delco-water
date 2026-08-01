@@ -28,7 +28,6 @@
         display: flex;
       }
 
-      /* ── SIDEBAR ── */
       .sidebar {
         width: 240px;
         min-height: 100vh;
@@ -66,7 +65,6 @@
         font-size: 12px;
         margin-top: 2px;
       }
-
       .sidebar-nav {
         flex: 1;
         padding: 16px 12px;
@@ -109,7 +107,6 @@
         text-align: center;
         flex-shrink: 0;
       }
-
       .sidebar-footer {
         padding: 16px 24px;
         border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -117,13 +114,11 @@
         color: rgba(255, 255, 255, 0.3);
       }
 
-      /* ── MAIN ── */
       .main {
         margin-left: 240px;
         flex: 1;
         min-height: 100vh;
       }
-
       .topbar {
         background: #fff;
         border-bottom: 1px solid #e8e8e8;
@@ -145,12 +140,10 @@
         font-size: 13px;
         color: #999;
       }
-
       .content {
         padding: 28px 32px;
       }
 
-      /* ── CARDS ── */
       .stat-row {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -197,7 +190,6 @@
         color: #1d9e75;
       }
 
-      /* ── GRID LAYOUTS ── */
       .two-col {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -211,7 +203,6 @@
         margin-bottom: 24px;
       }
 
-      /* ── PANEL ── */
       .panel {
         background: #fff;
         border-radius: 16px;
@@ -235,7 +226,6 @@
         color: #aaa;
       }
 
-      /* ── TABLE ── */
       table {
         width: 100%;
         border-collapse: collapse;
@@ -277,7 +267,6 @@
         color: #aaa;
       }
 
-      /* ── DEALER BADGE ── */
       .dealer-badge {
         display: inline-flex;
         align-items: center;
@@ -292,7 +281,6 @@
         border: 1.5px solid #b5ddc9;
       }
 
-      /* ── FORMS ── */
       .form-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -373,7 +361,6 @@
         font-size: 13px;
       }
 
-      /* ── SECTION TABS ── */
       .section-tabs {
         display: flex;
         gap: 6px;
@@ -396,7 +383,6 @@
         border-color: #0f6e56;
       }
 
-      /* ── CUSTOMER CARD ── */
       .customer-row {
         display: flex;
         align-items: center;
@@ -437,7 +423,6 @@
         gap: 6px;
       }
 
-      /* ── MISC ── */
       .empty {
         text-align: center;
         padding: 40px;
@@ -491,7 +476,6 @@
         background: #c0392b;
       }
 
-      /* ── MODAL ── */
       .modal-backdrop {
         display: none;
         position: fixed;
@@ -553,7 +537,6 @@
         display: block;
       }
 
-      /* scrollbar */
       ::-webkit-scrollbar {
         width: 6px;
       }
@@ -565,7 +548,6 @@
         border-radius: 3px;
       }
 
-      /* ── HAMBURGER ── */
       .hamburger {
         display: none;
         flex-direction: column;
@@ -588,7 +570,6 @@
         transition: all 0.25s;
       }
 
-      /* ── SIDEBAR OVERLAY ── */
       .sidebar-overlay {
         display: none;
         position: fixed;
@@ -600,7 +581,96 @@
         display: block;
       }
 
-      /* ── TABLET (1024px–1279px) ── */
+      .entry-preview {
+        background: #f6faf8;
+        border: 1px solid #d5ebe1;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-top: 4px;
+      }
+      .entry-preview-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 4px 0;
+      }
+      .entry-preview-label {
+        font-size: 13px;
+        color: #777;
+      }
+      .entry-preview-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+      }
+      .entry-preview-total {
+        margin-top: 4px;
+        padding-top: 10px;
+        border-top: 1px solid #d5ebe1;
+      }
+      .entry-preview-total .entry-preview-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #0f6e56;
+      }
+      .entry-preview-total .entry-preview-value {
+        font-size: 22px;
+        font-weight: 700;
+        color: #0f6e56;
+      }
+
+      .today-entry-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 11px 0;
+        border-bottom: 1px solid #f0f0f0;
+      }
+      .today-entry-row:last-child {
+        border-bottom: none;
+      }
+      .today-entry-dealer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+      }
+      .today-entry-right {
+        text-align: right;
+      }
+      .today-entry-pieces {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1a1a1a;
+      }
+      .today-entry-money {
+        font-size: 12px;
+        color: #0f6e56;
+        font-weight: 600;
+        margin-top: 1px;
+      }
+      .today-total-bar {
+        background: #e8f5ef;
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .today-total-label {
+        font-size: 12px;
+        color: #085041;
+        font-weight: 700;
+      }
+      .today-total-value {
+        font-size: 16px;
+        color: #0f6e56;
+        font-weight: 700;
+      }
+
       @media (max-width: 1279px) {
         .sidebar {
           transform: translateX(-100%);
@@ -611,42 +681,33 @@
         .sidebar.open {
           transform: translateX(0);
         }
-
         .main {
           margin-left: 0;
         }
-
         .hamburger {
           display: flex;
         }
-
         .stat-row {
           grid-template-columns: repeat(2, 1fr);
         }
-
         .three-col {
           grid-template-columns: 1fr;
         }
-
         .two-col {
           grid-template-columns: 1fr;
         }
-
         .content {
           padding: 20px 16px;
         }
-
         .topbar {
           padding: 0 16px;
         }
-
         .form-grid {
           grid-template-columns: 1fr;
         }
         .form-grid-3 {
           grid-template-columns: 1fr 1fr;
         }
-
         table {
           font-size: 12px;
         }
@@ -655,7 +716,6 @@
           padding: 9px 8px;
         }
       }
-
       @media (max-width: 1100px) {
         .stat-row {
           grid-template-columns: repeat(2, 1fr);
@@ -668,7 +728,6 @@
     </style>
   </head>
   <body>
-    <!-- SIDEBAR -->
     <div class="sidebar">
       <div class="sidebar-brand">
         <div class="sidebar-brand-logo">&#128167;</div>
@@ -704,7 +763,6 @@
       onclick="closeSidebar()"
     ></div>
 
-    <!-- MAIN -->
     <div class="main">
       <div class="topbar">
         <div style="display: flex; align-items: center">
@@ -713,14 +771,31 @@
           </div>
           <div class="topbar-title" id="topbar-title">Dashboard</div>
         </div>
-        <div style="display:flex;align-items:center;gap:16px">
+        <div style="display: flex; align-items: center; gap: 16px">
           <div class="topbar-date" id="topbar-date"></div>
-          <button onclick="localStorage.removeItem('delco_auth');localStorage.removeItem('delco_pw');window.location.replace('login.html')" style="background:none;border:1px solid #e0e0e0;color:#888;font-size:13px;cursor:pointer;font-family:inherit;padding:6px 12px;border-radius:8px">Sign out</button>
+          <button
+            onclick="
+              localStorage.removeItem('delco_auth');
+              localStorage.removeItem('delco_pw');
+              window.location.replace('login.html');
+            "
+            style="
+              background: none;
+              border: 1px solid #e0e0e0;
+              color: #888;
+              font-size: 13px;
+              cursor: pointer;
+              font-family: inherit;
+              padding: 6px 12px;
+              border-radius: 8px;
+            "
+          >
+            Sign out
+          </button>
         </div>
       </div>
 
       <div class="content">
-        <!-- ══ HOME ══ -->
         <div class="section-page active" id="section-home">
           <div class="stat-row" id="home-stats">
             <div class="stat-box green">
@@ -748,7 +823,9 @@
           <div class="three-col">
             <div class="panel">
               <div class="panel-header">
-                <div class="panel-title">Monthly Pieces Sold (Last 6 Months)</div>
+                <div class="panel-title">
+                  Monthly Pieces Sold (Last 6 Months)
+                </div>
                 <div class="panel-sub">All Dealers Combined</div>
               </div>
               <canvas id="chart-monthly" height="180"></canvas>
@@ -812,31 +889,73 @@
 
         <!-- ══ ENTRY ══ -->
         <div class="section-page" id="section-entry">
-          <div class="panel" style="max-width: 540px">
-            <div class="panel-title" style="margin-bottom: 20px">
-              Add New Entry
+          <div class="two-col" style="align-items: start">
+            <div>
+              <div class="panel">
+                <div class="panel-title" style="margin-bottom: 20px">
+                  Add New Entry
+                </div>
+                <div class="form-grid-3">
+                  <div class="form-group">
+                    <label>Dealer</label>
+                    <select
+                      id="e-dealer"
+                      onchange="updateEntryPreview()"
+                    ></select>
+                  </div>
+                  <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="e-date" />
+                  </div>
+                  <div class="form-group">
+                    <label>Piece Count</label>
+                    <input
+                      type="number"
+                      id="e-pieces"
+                      placeholder="0"
+                      min="1"
+                      oninput="updateEntryPreview()"
+                    />
+                  </div>
+                </div>
+
+                <div
+                  class="entry-preview"
+                  id="entry-preview"
+                  style="display: none"
+                >
+                  <div class="entry-preview-row">
+                    <span class="entry-preview-label">Rate</span>
+                    <span class="entry-preview-value" id="ep-rate">—</span>
+                  </div>
+                  <div class="entry-preview-row entry-preview-total">
+                    <span class="entry-preview-label">Total Earnings</span>
+                    <span class="entry-preview-value" id="ep-total">৳0</span>
+                  </div>
+                </div>
+
+                <button
+                  class="btn btn-primary"
+                  onclick="saveEntry()"
+                  style="margin-top: 16px"
+                >
+                  &#10003; Save Entry
+                </button>
+              </div>
             </div>
-            <div class="form-grid-3">
-              <div class="form-group">
-                <label>Dealer</label>
-                <select id="e-dealer"></select>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-title">Today's Entries</div>
+                <div class="panel-sub" id="today-entries-date"></div>
               </div>
-              <div class="form-group">
-                <label>Date</label>
-                <input type="date" id="e-date" />
-              </div>
-              <div class="form-group">
-                <label>Piece Count</label>
-                <input type="number" id="e-pieces" placeholder="0" min="1" />
+              <div id="today-entries-list">
+                <div class="loader">Loading...</div>
               </div>
             </div>
-            <button class="btn btn-primary" onclick="saveEntry()">
-              &#10003; Save Entry
-            </button>
           </div>
         </div>
 
-        <!-- ══ REPORT ══ -->
         <div class="section-page" id="section-report">
           <div class="panel" style="margin-bottom: 20px">
             <div class="form-grid" style="margin-bottom: 0">
@@ -855,7 +974,6 @@
           </div>
         </div>
 
-        <!-- ══ MANAGE DEALERS ══ -->
         <div class="section-page" id="section-manage-dealers">
           <div class="two-col">
             <div class="panel">
@@ -907,14 +1025,11 @@
               <div class="panel-title" style="margin-bottom: 18px">
                 Current Dealers
               </div>
-              <div id="dealers-table">
-                <div class="loader">Loading...</div>
-              </div>
+              <div id="dealers-table"><div class="loader">Loading...</div></div>
             </div>
           </div>
         </div>
 
-        <!-- ══ CUSTOMERS ══ -->
         <div class="section-page" id="section-customers">
           <div class="panel" style="margin-bottom: 20px">
             <div style="display: flex; gap: 12px; align-items: center">
@@ -955,7 +1070,9 @@
                   id="c-total-bottles"
                   >—</span
                 >
-                <span style="font-size: 13px; color: #888">Bottles deposited</span>
+                <span style="font-size: 13px; color: #888"
+                  >Bottles deposited</span
+                >
               </div>
             </div>
             <table>
@@ -978,27 +1095,24 @@
           </div>
         </div>
       </div>
-      <!-- /content -->
     </div>
-    <!-- /main -->
 
-    <!-- Customer Modal -->
     <div
       class="modal-backdrop"
       id="cust-modal"
       onclick="closeCustomerModal(event)"
     >
       <div class="modal">
-        <div class="modal-title" id="cust-modal-title">নতুন Customers</div>
+        <div class="modal-title" id="cust-modal-title">New Customer</div>
         <label>Name</label
-        ><input type="text" id="cm-name" placeholder="Customersের Name" />
+        ><input type="text" id="cm-name" placeholder="Customer's Name" />
         <label>Address</label
-        ><input type="text" id="cm-address" placeholder="বাড়ি / এলাকার Name" />
-        <label>Phone নম্বর</label
+        ><input type="text" id="cm-address" placeholder="House / Area Name" />
+        <label>Phone Number</label
         ><input type="tel" id="cm-phone" placeholder="01XXXXXXXXX" />
         <label>Per Piece Price (৳)</label
         ><input type="number" id="cm-price" placeholder="e.g. 35" min="1" />
-        <label>Bottles সংখ্যা (জমা)</label
+        <label>Bottle Count (Deposit)</label
         ><input type="number" id="cm-bottles" placeholder="e.g. 5" min="0" />
         <div class="modal-actions">
           <button
@@ -1030,14 +1144,14 @@
         Prefer: "return=representation",
       };
 
-      const AUTH_HASH = "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
+      const AUTH_HASH =
+        "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
       const EDGE_FN_URL = SUPABASE_URL + "/functions/v1/secure-write";
 
       function isLoggedIn() {
         return localStorage.getItem("delco_auth") === AUTH_HASH;
       }
 
-      // Parses "table?column=eq.value" or "table?column=in.(a,b,c)" into { table, filter }
       function parsePathForWrite(path) {
         const [table, query] = path.split("?");
         if (!query) return { table, filter: null };
@@ -1056,16 +1170,19 @@
       }
 
       async function db(path, method = "GET", body = null) {
-        // Reads go straight to Supabase with the read-only anon key
         if (method === "GET") {
-          const r = await fetch(SUPABASE_URL + "/rest/v1/" + path, { headers: h });
+          const r = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+            headers: h,
+          });
           if (!r.ok) throw new Error(await r.text());
           return r.status === 204 ? null : r.json();
         }
 
-        // Writes require login and go through the secure Edge Function
         if (!isLoggedIn()) {
-          window.location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
+          window.location.replace(
+            "login.html?next=" +
+              encodeURIComponent(location.pathname.split("/").pop()),
+          );
           return;
         }
 
@@ -1088,7 +1205,10 @@
         if (!r.ok) {
           const errBody = await r.json().catch(() => ({}));
           if (r.status === 401) {
-            window.location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
+            window.location.replace(
+              "login.html?next=" +
+                encodeURIComponent(location.pathname.split("/").pop()),
+            );
             return;
           }
           throw new Error(errBody.error || "Request failed");
@@ -1153,7 +1273,6 @@
         document.getElementById(elId).innerHTML = opts;
       }
 
-      // ── SECTION SWITCHING ──────────────────────────────────
       const sectionTitles = {
         home: "Dashboard",
         entry: "New Entry",
@@ -1177,19 +1296,18 @@
         document.getElementById("topbar-title").textContent =
           sectionTitles[name] || "";
         if (name === "home") loadHome();
+        if (name === "entry") loadTodayEntries();
         if (name === "customers") loadCustomers();
         if (name === "manage-dealers") renderDealersTable();
         if (name === "report") loadReport();
       }
 
-      // ── GLOBAL DATA ────────────────────────────────────────
       let dealers = [];
       let allCustomers = [];
       let editingCustomerId = null;
       let monthlyChart = null;
       let _dealersCached = false;
 
-      // Cache dealers — only fetch once per session, force=true on add/remove
       async function loadGlobalDealers(force = false) {
         if (!_dealersCached || force) {
           dealers = await db("dealers?order=created_at.asc&select=*");
@@ -1205,11 +1323,11 @@
         const eEl = document.getElementById("e-dealer");
         const rEl = document.getElementById("r-dealer");
         if (eEl)
-          eEl.innerHTML = opts || '<option value="">No Dealer available</option>';
+          eEl.innerHTML =
+            opts || '<option value="">No Dealer available</option>';
         if (rEl) rEl.innerHTML = '<option value="">Select</option>' + opts;
       }
 
-      // ── HOME ───────────────────────────────────────────────
       async function loadHome() {
         const now = new Date();
         const y = now.getFullYear();
@@ -1242,7 +1360,6 @@
             db("customers?select=id,bottles"),
           ]);
 
-          // Month total
           let monthTotal = 0;
           const dealerMonth = {};
           monthEntries.forEach((e) => {
@@ -1258,7 +1375,6 @@
           document.getElementById("h-month-total").textContent =
             fmt(monthTotal) + "৳";
 
-          // Today / Yesterday
           function calcDay(ents) {
             let pieces = 0,
               money = 0;
@@ -1280,12 +1396,11 @@
           document.getElementById("h-yest-money").textContent =
             fmt(yestData.money) + "৳";
 
-          // Customers
           document.getElementById("h-customers").textContent = customers.length;
           document.getElementById("h-bottles").textContent =
-            customers.reduce((s, c) => s + (c.bottles || 0), 0) + " bottles deposited";
+            customers.reduce((s, c) => s + (c.bottles || 0), 0) +
+            " bottles deposited";
 
-          // Dealer breakdown
           const breakdown = Object.values(dealerMonth);
           document.getElementById("home-dealer-breakdown").innerHTML =
             breakdown.length
@@ -1302,7 +1417,6 @@
                 `</tbody></table>`
               : '<div class="empty">No entries available</div>';
 
-          // Recent entries table
           document.getElementById("home-recent-entries").innerHTML =
             recentEntries.length
               ? recentEntries
@@ -1326,7 +1440,6 @@
                   .join("")
               : '<tr><td colspan="4" class="empty">No entries available</td></tr>';
 
-          // Chart — last 6 months
           await loadMonthlyChart();
           renderPieChart(Object.values(dealerMonth));
         } catch (e) {
@@ -1343,25 +1456,19 @@
 
         const labels = dealerData.map((d) => d.name);
         const data = dealerData.map((d) => d.pieces);
-        const colors = [
-          "#83b2d0",
-          "#b8a7c9",
-        ];
+        const colors = ["#83b2d0", "#b8a7c9"];
 
         function getColorForDealer(name) {
           const dealerColors = {
             razzak: "#dc8580",
             sardar: "#95dab6",
-            mohin:  "#7f87b2",
+            mohin: "#7f87b2",
             yousuf: "#f2e6b1",
           };
-
           const key = (name || "").trim().toLowerCase();
           if (dealerColors[key]) return dealerColors[key];
-
           if (!key) return "#cccccc";
-
-          const hash = key.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
+          const hash = key.split("").reduce((a, b) => a + b.charCodeAt(0), 0);
           return colors[hash % colors.length];
         }
 
@@ -1417,25 +1524,36 @@
         for (let i = 5; i >= 0; i--) {
           const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
           labels.push(BN_MONTHS[d.getMonth()]);
-          monthKeys.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`);
+          monthKeys.push(
+            `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+          );
         }
 
         const oldest = monthKeys[0] + "-01";
-        const newestD = new Date(now.getFullYear(), now.getMonth()+1, 0);
-        const newest = monthKeys[monthKeys.length-1] + "-" + String(newestD.getDate()).padStart(2,"0");
+        const newestD = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        const newest =
+          monthKeys[monthKeys.length - 1] +
+          "-" +
+          String(newestD.getDate()).padStart(2, "0");
 
-        const entries = await db(`entries?date=gte.${oldest}&date=lte.${newest}&select=dealer_id,pieces,date`);
+        const entries = await db(
+          `entries?date=gte.${oldest}&date=lte.${newest}&select=dealer_id,pieces,date`,
+        );
 
         const moneyData = [];
         const piecesData = [];
-        monthKeys.forEach(mk => {
+        monthKeys.forEach((mk) => {
           const [y, m] = mk.split("-");
           const last = new Date(parseInt(y), parseInt(m), 0).getDate();
-          const from = `${y}-${m}-01`, to = `${y}-${m}-${String(last).padStart(2,"0")}`;
-          const monthEntries = entries.filter(e => e.date >= from && e.date <= to);
-          let money = 0, pieces = 0;
-          monthEntries.forEach(e => {
-            const d = dealers.find(x => x.id === e.dealer_id);
+          const from = `${y}-${m}-01`,
+            to = `${y}-${m}-${String(last).padStart(2, "0")}`;
+          const monthEntries = entries.filter(
+            (e) => e.date >= from && e.date <= to,
+          );
+          let money = 0,
+            pieces = 0;
+          monthEntries.forEach((e) => {
+            const d = dealers.find((x) => x.id === e.dealer_id);
             pieces += e.pieces;
             if (d) money += e.pieces * d.price_per_piece;
           });
@@ -1449,15 +1567,17 @@
           type: "bar",
           data: {
             labels,
-            datasets: [{
-              label: "Earnings",
-              data: moneyData,
-              backgroundColor: "rgba(15,110,86,0.15)",
-              borderColor: "#0f6e56",
-              borderWidth: 2,
-              borderRadius: 8,
-              borderSkipped: false,
-            }]
+            datasets: [
+              {
+                label: "Earnings",
+                data: moneyData,
+                backgroundColor: "rgba(15,110,86,0.15)",
+                borderColor: "#0f6e56",
+                borderWidth: 2,
+                borderRadius: 8,
+                borderSkipped: false,
+              },
+            ],
           },
           options: {
             responsive: true,
@@ -1465,23 +1585,91 @@
               legend: { display: false },
               tooltip: {
                 callbacks: {
-                  label: ctx => {
+                  label: (ctx) => {
                     const money = Number(ctx.raw).toLocaleString("en-BD");
-                    const pcs = Number(piecesData[ctx.dataIndex]).toLocaleString("en-BD");
+                    const pcs = Number(
+                      piecesData[ctx.dataIndex],
+                    ).toLocaleString("en-BD");
                     return [` ${money}৳`, ` ${pcs} pcs`];
-                  }
-                }
-              }
+                  },
+                },
+              },
             },
             scales: {
               x: { grid: { display: false }, ticks: { font: { size: 12 } } },
-              y: { grid: { color: "#f0f0f0" }, ticks: { callback: v => Number(v).toLocaleString("en-BD") + "৳", font: { size: 11 } } }
-            }
-          }
+              y: {
+                grid: { color: "#f0f0f0" },
+                ticks: {
+                  callback: (v) => Number(v).toLocaleString("en-BD") + "৳",
+                  font: { size: 11 },
+                },
+              },
+            },
+          },
         });
       }
 
-      // ── ENTRY ──────────────────────────────────────────────
+      function updateEntryPreview() {
+        const dealerId = document.getElementById("e-dealer").value;
+        const pieces = parseInt(document.getElementById("e-pieces").value) || 0;
+        const preview = document.getElementById("entry-preview");
+        const dealer = dealers.find((d) => d.id === dealerId);
+
+        if (!dealer || pieces <= 0) {
+          preview.style.display = "none";
+          return;
+        }
+        preview.style.display = "block";
+        document.getElementById("ep-rate").textContent =
+          dealer.price_per_piece + "৳ / pc";
+        document.getElementById("ep-total").textContent =
+          fmt(pieces * dealer.price_per_piece) + "৳";
+      }
+
+      async function loadTodayEntries() {
+        const listEl = document.getElementById("today-entries-list");
+        const t = todayStr();
+        document.getElementById("today-entries-date").textContent = t;
+        listEl.innerHTML = '<div class="loader">Loading...</div>';
+        try {
+          const entries = await db(
+            `entries?date=eq.${t}&order=created_at.desc&select=*`,
+          );
+          if (!entries.length) {
+            listEl.innerHTML = '<div class="empty">No entries yet today</div>';
+            return;
+          }
+          let totalPieces = 0,
+            totalMoney = 0;
+          const rows = entries
+            .map((e) => {
+              const d = dealers.find((x) => x.id === e.dealer_id);
+              const money = d ? e.pieces * d.price_per_piece : 0;
+              totalPieces += e.pieces;
+              totalMoney += money;
+              return `<div class="today-entry-row">
+              <div class="today-entry-dealer">
+                <span class="dealer-badge">${d ? d.name.charAt(0) : "?"}</span>
+                ${d ? d.name : "Unknown"}
+              </div>
+              <div class="today-entry-right">
+                <div class="today-entry-pieces">${fmt(e.pieces)} pcs</div>
+                <div class="today-entry-money">${fmt(money)}৳</div>
+              </div>
+            </div>`;
+            })
+            .join("");
+
+          listEl.innerHTML =
+            `<div class="today-total-bar">
+              <span class="today-total-label">TOTAL TODAY</span>
+              <span class="today-total-value">${fmt(totalPieces)} pcs — ${fmt(totalMoney)}৳</span>
+            </div>` + rows;
+        } catch (e) {
+          listEl.innerHTML = '<div class="empty">Something went wrong</div>';
+        }
+      }
+
       async function saveEntry() {
         const dealer_id = document.getElementById("e-dealer").value;
         const date = document.getElementById("e-date").value;
@@ -1501,19 +1689,21 @@
         try {
           await db("entries", "POST", { dealer_id, date, pieces });
           document.getElementById("e-pieces").value = "";
+          document.getElementById("entry-preview").style.display = "none";
           showToast("Entry saved successfully ✓");
+          if (date === todayStr()) loadTodayEntries();
         } catch (e) {
           showToast("Something went wrong", true);
         }
       }
 
-      // ── REPORT ─────────────────────────────────────────────
       async function loadReport() {
         const dealerId = document.getElementById("r-dealer").value;
         const month = document.getElementById("r-month").value;
         const el = document.getElementById("report-output");
         if (!dealerId || !month) {
-          el.innerHTML = '<div class="empty">Please select a dealer and a month</div>';
+          el.innerHTML =
+            '<div class="empty">Please select a dealer and a month</div>';
           return;
         }
         el.innerHTML = '<div class="loader">Loading...</div>';
@@ -1563,11 +1753,7 @@
       </div>
       <div class="panel">
         <div class="panel-header"><div class="panel-title">${dealer.name} — ${monthLabel}</div></div>
-        ${
-          rows
-            ? `<table><thead><tr><th>Date</th><th>pcs</th><th>Earnings</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
-            : '<div class="empty">No entries available</div>'
-        }
+        ${rows ? `<table><thead><tr><th>Date</th><th>pcs</th><th>Earnings</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="empty">No entries available</div>'}
       </div>`;
         } catch (e) {
           el.innerHTML = '<div class="empty">Something went wrong</div>';
@@ -1598,7 +1784,6 @@
         }
       }
 
-      // ── MANAGE DEALERS ─────────────────────────────────────
       function renderDealersTable() {
         const el = document.getElementById("dealers-table");
         if (!dealers.length) {
@@ -1643,7 +1828,14 @@
       }
 
       async function removeDealer(id, name) {
-        if (!confirm("Are you sure you want to delete " + name + "?\nAll entries for this dealer will also be deleted.")) return;
+        if (
+          !confirm(
+            "Are you sure you want to delete " +
+              name +
+              "?\nAll entries for this dealer will also be deleted.",
+          )
+        )
+          return;
         try {
           await db("entries?dealer_id=eq." + id, "DELETE");
           await db("dealers?id=eq." + id, "DELETE");
@@ -1655,7 +1847,6 @@
         }
       }
 
-      // ── CUSTOMERS ──────────────────────────────────────────
       async function loadCustomers() {
         try {
           allCustomers = await db(
@@ -1692,7 +1883,7 @@
             return `<tr>
       <td><div class="td-bold">${c.name}</div></td>
       <td class="td-muted">${c.address || "—"}</td>
-      <td>${phone ? `<a href="tel:${phone}" style="color:#0f6e56;text-decoration:none;font-weight:600">${phone}</a>` : "Loading..."}</td>
+      <td>${phone ? `<a href="tel:${phone}" style="color:#0f6e56;text-decoration:none;font-weight:600">${phone}</a>` : "—"}</td>
       <td class="td-bold">${c.price_per_piece}৳</td>
       <td><span class="badge badge-amber">${c.bottles || 0} Bottles</span></td>
       <td>
@@ -1783,7 +1974,6 @@
         }
       }
 
-      // ── INIT ───────────────────────────────────────────────
       function toggleSidebar() {
         const sidebar = document.querySelector(".sidebar");
         const overlay = document.getElementById("sidebar-overlay");
@@ -1796,7 +1986,6 @@
         document.getElementById("sidebar-overlay").classList.remove("open");
       }
 
-      // Close sidebar when nav item clicked on tablet
       document.querySelectorAll(".nav-item").forEach((el) => {
         el.addEventListener("click", () => {
           if (window.innerWidth < 1280) closeSidebar();
@@ -1815,8 +2004,6 @@
         document.getElementById("e-date").value = todayStr();
         populateMonthSelect("r-month");
 
-        // Load dealers first (needed by loadHome), then home data
-        // dealers are cached — subsequent section loads reuse without fetching
         await loadGlobalDealers();
         await loadHome();
       })();
