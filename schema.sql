@@ -29,8 +29,33 @@ create table entries (
   dealer_id   uuid        not null references dealers(id),
   date        date        not null,
   pieces      integer     not null,
+  rate_per_piece numeric   not null,
   created_at  timestamptz default now()
 );
+
+-- Snapshot the dealer's current rate whenever a sale entry is inserted.
+create or replace function set_entry_rate_snapshot()
+returns trigger
+language plpgsql
+as $$
+begin
+  select price_per_piece
+    into new.rate_per_piece
+    from dealers
+   where id = new.dealer_id;
+
+  if new.rate_per_piece is null then
+    raise exception 'Unable to determine dealer rate for entry';
+  end if;
+
+  return new;
+end;
+$$;
+
+create trigger entries_set_rate_snapshot
+before insert on entries
+for each row
+execute function set_entry_rate_snapshot();
 
 
 -- ------------------------------------------------------------

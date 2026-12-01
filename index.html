@@ -486,7 +486,7 @@
           const [dealers, monthEntries] = await Promise.all([
             getDealers(),
             db(
-              `entries?date=gte.${from}&date=lte.${to}&select=dealer_id,pieces`,
+              `entries?date=gte.${from}&date=lte.${to}&select=dealer_id,pieces,rate_per_piece`,
             ),
           ]);
 
@@ -508,7 +508,7 @@
           .map((d) => {
             const dEntries = monthEntries.filter((e) => e.dealer_id === d.id);
             const pieces = dEntries.reduce((s, e) => s + e.pieces, 0);
-            const total = pieces * d.price_per_piece;
+            const total = dEntries.reduce((sum, e) => sum + e.pieces * Number(e.rate_per_piece), 0);
             grandTotal += total;
             return { name: d.name, pieces, total };
           })
@@ -575,8 +575,8 @@
 
           const [dealers, todayEntries, yestEntries] = await Promise.all([
             getDealers(),
-            db("entries?date=eq." + todayStr + "&select=dealer_id,pieces"),
-            db("entries?date=eq." + yestStr + "&select=dealer_id,pieces"),
+            db("entries?date=eq." + todayStr + "&select=dealer_id,pieces,rate_per_piece"),
+            db("entries?date=eq." + yestStr + "&select=dealer_id,pieces,rate_per_piece"),
           ]);
 
           function calc(ents) {
@@ -585,7 +585,7 @@
             ents.forEach((e) => {
               const d = dealers.find((x) => x.id === e.dealer_id);
               pieces += e.pieces;
-              if (d) money += e.pieces * d.price_per_piece;
+              if (d) money += e.pieces * Number(e.rate_per_piece);
             });
             return { pieces, money };
           }

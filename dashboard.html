@@ -1352,10 +1352,10 @@
             customers,
           ] = await Promise.all([
             db(
-              `entries?date=gte.${from}&date=lte.${to}&select=dealer_id,pieces`,
+              `entries?date=gte.${from}&date=lte.${to}&select=dealer_id,pieces,rate_per_piece`,
             ),
-            db(`entries?date=eq.${td}&select=dealer_id,pieces`),
-            db(`entries?date=eq.${yd}&select=dealer_id,pieces`),
+            db(`entries?date=eq.${td}&select=dealer_id,pieces,rate_per_piece`),
+            db(`entries?date=eq.${yd}&select=dealer_id,pieces,rate_per_piece`),
             db(`entries?order=created_at.desc&limit=15&select=*`),
             db("customers?select=id,bottles"),
           ]);
@@ -1365,7 +1365,7 @@
           monthEntries.forEach((e) => {
             const d = dealers.find((x) => x.id === e.dealer_id);
             if (!d) return;
-            const money = e.pieces * d.price_per_piece;
+            const money = e.pieces * Number(e.rate_per_piece);
             monthTotal += money;
             if (!dealerMonth[d.id])
               dealerMonth[d.id] = { name: d.name, pieces: 0, money: 0 };
@@ -1381,7 +1381,7 @@
             ents.forEach((e) => {
               const d = dealers.find((x) => x.id === e.dealer_id);
               pieces += e.pieces;
-              if (d) money += e.pieces * d.price_per_piece;
+              if (d) money += e.pieces * Number(e.rate_per_piece);
             });
             return { pieces, money };
           }
@@ -1433,7 +1433,7 @@
             <td class="td-muted">${ds}</td>
             <td><span class="dealer-badge">${d ? d.name.charAt(0) : "?"}</span> ${d ? d.name : "Unknown"}</td>
             <td class="td-bold">${fmt(e.pieces)} pcs</td>
-            <td class="td-green">${d ? fmt(e.pieces * d.price_per_piece) + "৳" : "—"}</td>
+            <td class="td-green">${d ? fmt(e.pieces * Number(e.rate_per_piece)) + "৳" : "—"}</td>
             <td><span style="color:#ddd;cursor:pointer;padding:4px 8px;border-radius:6px;font-size:13px;transition:all 0.15s" onmouseover="this.style.color='#c0392b';this.style.background='#fdecea'" onmouseout="this.style.color='#ddd';this.style.background='transparent'" onclick="deleteRecentEntry('${e.id}')">&#10005;</span></td>
           </tr>`;
                   })
@@ -1537,7 +1537,7 @@
           String(newestD.getDate()).padStart(2, "0");
 
         const entries = await db(
-          `entries?date=gte.${oldest}&date=lte.${newest}&select=dealer_id,pieces,date`,
+          `entries?date=gte.${oldest}&date=lte.${newest}&select=dealer_id,pieces,date,rate_per_piece`,
         );
 
         const moneyData = [];
@@ -1555,7 +1555,7 @@
           monthEntries.forEach((e) => {
             const d = dealers.find((x) => x.id === e.dealer_id);
             pieces += e.pieces;
-            if (d) money += e.pieces * d.price_per_piece;
+            if (d) money += e.pieces * Number(e.rate_per_piece);
           });
           moneyData.push(money);
           piecesData.push(pieces);
@@ -1644,7 +1644,7 @@
           const rows = entries
             .map((e) => {
               const d = dealers.find((x) => x.id === e.dealer_id);
-              const money = d ? e.pieces * d.price_per_piece : 0;
+              const money = d ? e.pieces * Number(e.rate_per_piece) : 0;
               totalPieces += e.pieces;
               totalMoney += money;
               return `<div class="today-entry-row">
@@ -1717,19 +1717,20 @@
             `entries?dealer_id=eq.${dealerId}&date=gte.${from}&date=lte.${to}&order=date.asc&select=*`,
           );
           const totalPieces = entries.reduce((s, e) => s + e.pieces, 0);
-          const totalMoney = totalPieces * dealer.price_per_piece;
+          const totalMoney = entries.reduce((sum, e) => sum + e.pieces * Number(e.rate_per_piece), 0);
 
           const grouped = {};
           entries.forEach((e) => {
-            if (!grouped[e.date]) grouped[e.date] = { pieces: 0, ids: [] };
+            if (!grouped[e.date]) grouped[e.date] = { pieces: 0, money: 0, ids: [] };
             grouped[e.date].pieces += e.pieces;
+            grouped[e.date].money += e.pieces * Number(e.rate_per_piece);
             grouped[e.date].ids.push(e.id);
           });
 
           const rows = Object.keys(grouped)
             .sort()
             .map((date) => {
-              const { pieces, ids } = grouped[date];
+              const { pieces, money, ids } = grouped[date];
               const dt = new Date(date + "T00:00:00");
               const ds =
                 String(dt.getDate()).padStart(2, "0") +
@@ -1739,7 +1740,7 @@
               return `<tr id="rrow-${ids[0]}">
         <td class="td-muted">${ds}</td>
         <td class="td-bold">${fmt(pieces)} pcs</td>
-        <td class="td-green">${fmt(pieces * dealer.price_per_piece)}৳</td>
+        <td class="td-green">${fmt(money)}৳</td>
         <td><span style="color:#c0392b;cursor:pointer;padding:4px 8px;border-radius:6px;font-size:13px" onclick="deleteEntries(${idsJson},'rrow-${ids[0]}')">&#10005;</span></td>
       </tr>`;
             })
@@ -1748,8 +1749,8 @@
           el.innerHTML = `
       <div class="stat-row" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
         <div class="stat-box"><div class="stat-box-label">Total Pieces</div><div class="stat-box-value">${fmt(totalPieces)}</div><div class="stat-box-sub">Pieces Sold</div></div>
-        <div class="stat-box"><div class="stat-box-label">Per Piece</div><div class="stat-box-value">${dealer.price_per_piece}৳</div></div>
-        <div class="stat-box green"><div class="stat-box-label">Earnings</div><div class="stat-box-value">${fmt(totalMoney)}৳</div><div class="stat-box-sub">${totalPieces} × ${dealer.price_per_piece}</div></div>
+        <div class="stat-box"><div class="stat-box-label">Current Rate</div><div class="stat-box-value">${dealer.price_per_piece}৳</div></div>
+        <div class="stat-box green"><div class="stat-box-label">Earnings</div><div class="stat-box-value">${fmt(totalMoney)}৳</div><div class="stat-box-sub">Based on saved rates per entry</div></div>
       </div>
       <div class="panel">
         <div class="panel-header"><div class="panel-title">${dealer.name} — ${monthLabel}</div></div>
@@ -1797,11 +1798,34 @@
               (d) => `<tr>
       <td class="td-bold">${d.name}</td>
       <td>${d.price_per_piece}৳</td>
-      <td><button class="btn btn-danger btn-sm" onclick="removeDealer('${d.id}','${d.name.replace(/'/g, "\\'")}')">Delete</button></td>
+      <td><button class="btn btn-sm" onclick="editDealerRate('${d.id}')">Edit rate</button> <button class="btn btn-danger btn-sm" onclick="removeDealer('${d.id}','${d.name.replace(/'/g, "\\'")}')">Delete</button></td>
     </tr>`,
             )
             .join("") +
           `</tbody></table>`;
+      }
+
+      async function editDealerRate(id) {
+        const dealer = dealers.find((d) => d.id === id);
+        if (!dealer) return;
+        const entered = prompt(`New rate per piece for ${dealer.name}:`, dealer.price_per_piece);
+        if (entered === null) return;
+        const price = Number(entered);
+        if (!Number.isFinite(price) || price < 1) {
+          showToast("Please enter a valid rate", true);
+          return;
+        }
+        if (price === Number(dealer.price_per_piece)) return;
+        if (!confirm(`Change ${dealer.name}'s rate from ${dealer.price_per_piece}৳ to ${price}৳? Previous entries will keep their saved rates.`)) return;
+        try {
+          await db(`dealers?id=eq.${id}`, "PATCH", { price_per_piece: price });
+          await loadGlobalDealers(true);
+          renderDealersTable();
+          showToast("Dealer rate updated ✓");
+          loadHome();
+        } catch (e) {
+          showToast("Could not update rate", true);
+        }
       }
 
       async function addDealer() {

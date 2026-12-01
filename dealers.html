@@ -576,7 +576,10 @@
             (d) => `
     <div class="dealer-row">
       <div><div class="dealer-name">${d.name}</div><div class="dealer-price">${d.price_per_piece} Taka Per Piece</div></div>
-      <span class="dealer-remove" onclick="removeDealer('${d.id}','${d.name.replace(/'/g, "\\'")}')">&#10005;</span>
+      <div style="display:flex;gap:12px;align-items:center">
+        <span style="color:#0f6e56;cursor:pointer;font-size:13px;font-weight:700" onclick="editDealerRate('${d.id}')">EDIT RATE</span>
+        <span class="dealer-remove" onclick="removeDealer('${d.id}','${d.name.replace(/'/g, "\\'")}')">&#10005;</span>
+      </div>
     </div>`,
           )
           .join("");
@@ -603,6 +606,27 @@
           showToast(name + " added!");
         } catch (e) {
           showToast("Something went wrong", true);
+        }
+      }
+
+      async function editDealerRate(id) {
+        const dealer = dealers.find((d) => d.id === id);
+        if (!dealer) return;
+        const entered = prompt(`New rate per piece for ${dealer.name}:`, dealer.price_per_piece);
+        if (entered === null) return;
+        const price = Number(entered);
+        if (!Number.isFinite(price) || price < 1) {
+          showToast("Enter a valid rate", true);
+          return;
+        }
+        if (price === Number(dealer.price_per_piece)) return;
+        if (!confirm(`Change ${dealer.name}'s rate from ${dealer.price_per_piece}৳ to ${price}৳? Previous entries will keep their saved rates.`)) return;
+        try {
+          await db(`dealers?id=eq.${id}`, "PATCH", { price_per_piece: price });
+          await loadDealers(true);
+          showToast("Dealer rate updated ✓");
+        } catch (e) {
+          showToast("Could not update rate", true);
         }
       }
 
@@ -706,14 +730,15 @@
             `entries?dealer_id=eq.${dealerId}&date=gte.${from}&date=lte.${to}&order=date.asc&select=*`,
           );
           const totalPieces = entries.reduce((s, e) => s + e.pieces, 0);
-          const totalMoney = totalPieces * dealer.price_per_piece;
+          const totalMoney = entries.reduce((s, e) => s + e.pieces * Number(e.rate_per_piece), 0);
           const initials = dealer.name.charAt(0);
 
           // Group entries by date, merging pieces and collecting all ids
           const grouped = {};
           entries.forEach((e) => {
-            if (!grouped[e.date]) grouped[e.date] = { pieces: 0, ids: [] };
+            if (!grouped[e.date]) grouped[e.date] = { pieces: 0, money: 0, ids: [] };
             grouped[e.date].pieces += e.pieces;
+            grouped[e.date].money += e.pieces * Number(e.rate_per_piece);
             grouped[e.date].ids.push(e.id);
           });
 
@@ -721,7 +746,7 @@
             ? Object.keys(grouped)
                 .sort()
                 .map((date) => {
-                  const { pieces, ids } = grouped[date];
+                  const { pieces, money, ids } = grouped[date];
                   const dt = new Date(date + "T00:00:00");
                   const dayStr =
                     String(dt.getDate()).padStart(2, "0") +
@@ -733,7 +758,7 @@
         <div style="display:flex;align-items:center;gap:12px">
           <div style="text-align:right">
             <div class="entry-pieces">${pieces} pcs</div>
-            <div class="entry-money">${fmt(pieces * dealer.price_per_piece)}৳</div>
+            <div class="entry-money">${fmt(money)}৳</div>
           </div>
           <span class="entry-delete" onclick="deleteEntries(${idsJson}, '${ids[0]}')">&#10005;</span>
         </div>
@@ -757,14 +782,14 @@
           <div class="stat-sub">Pieces Sold</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Per Piece</div>
+          <div class="stat-label">Current Rate</div>
           <div class="stat-value">${dealer.price_per_piece}</div>
           <div class="stat-sub">Taka</div>
         </div>
         <div class="stat-card wide">
           <div class="stat-label">Total Owed</div>
           <div class="stat-value">${fmt(totalMoney)}৳</div>
-          <div class="stat-sub">${totalPieces} × ${dealer.price_per_piece} Taka</div>
+          <div class="stat-sub">Based on saved rates per entry</div>
         </div>
       </div>
       <div class="card-title" style="margin-top:4px">Daily Entries</div>

@@ -99,7 +99,8 @@ delco-water/
 ├── customers.html                      # Customer directory
 ├── login.html                          # Password authentication
 ├── _headers                            # Netlify cache-control headers
-├── schema.sql                          # Supabase database schema
+├── schema.sql                          # Supabase database schema for fresh projects
+├── migration_historical_dealer_rates.sql # Existing-project migration
 ├── supabase/
 │   └── functions/
 │       └── secure-write/
@@ -123,3 +124,16 @@ delco-water/
 ## Background
 
 Originally built to digitize a paper-based sales ledger, this project evolved iteratively based on direct feedback from the business owner — features were added, removed, and reshaped multiple times based on real daily usage rather than upfront specification. The jar cap inventory system and authentication layer were both added after the core app had already been in production use for weeks.
+
+## Historical Dealer Rates
+
+Dealer sales entries store `rate_per_piece` as a snapshot. New entries receive the dealer's current rate through a Supabase trigger, and reports calculate earnings from each entry's saved rate. Updating a dealer's current rate therefore affects new entries only.
+
+### Existing Supabase project migration
+
+1. Open the Supabase SQL Editor.
+2. Run `migration_historical_dealer_rates.sql` once. The script creates `entries_rate_migration_backup` before backfilling existing entries.
+3. Confirm the verification query at the end returns zero rows.
+4. Deploy the updated frontend files from this repository.
+
+Existing entries are backfilled using each dealer's rate at migration time. Earlier rate changes cannot be reconstructed unless separately recorded. The backup table preserves the pre-migration entry data and the rate used for the backfill.
