@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aminul's Sales — Delco Water</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: #f4f7f5; color: #1a1a1a; min-height: 100vh; }
+      .app { max-width: 480px; margin: 0 auto; padding-bottom: 80px; }
+
+      .header { background: linear-gradient(135deg, #b45309 0%, #d97706 100%); color: #fff; padding: 22px 20px 18px; border-radius: 0 0 24px 24px; margin-bottom: 18px; box-shadow: 0 4px 20px rgba(180, 83, 9, 0.25); }
+      .header a { color: rgba(255,255,255,0.8); text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 10px; }
+      .header h1 { font-size: 24px; font-weight: 700; }
+      .header p { font-size: 13px; opacity: 0.85; margin-top: 3px; }
+
+      .section { padding: 0 16px; }
+
+      .pay-box { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 16px; padding: 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+      .pay-label { font-size: 12px; font-weight: 700; color: #92400e; text-transform: uppercase; letter-spacing: 0.5px; }
+      .pay-sub { font-size: 13px; color: #a16207; margin-top: 4px; }
+      .pay-value { font-size: 30px; font-weight: 700; color: #b45309; }
+
+      .card { background: #fff; border: 1px solid #e8e8e8; border-radius: 16px; padding: 18px 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+      .card-title { font-size: 12px; color: #888; font-weight: 700; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+      label { font-size: 15px; font-weight: 600; color: #333; display: block; margin-bottom: 7px; }
+      input, select { width: 100%; padding: 13px 14px; font-size: 17px; border: 1.5px solid #ddd; border-radius: 12px; background: #fafafa; color: #1a1a1a; outline: none; font-family: inherit; -webkit-appearance: none; appearance: none; }
+      input:focus, select:focus { border-color: #b45309; box-shadow: 0 0 0 3px rgba(180,83,9,0.1); }
+      select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23666' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+      .form-group { margin-bottom: 14px; }
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+      .preview { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; display: none; }
+      .preview-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 14px; color: #666; }
+      .preview-row b { color: #1a1a1a; }
+      .preview-row.main { margin-top: 4px; padding-top: 8px; border-top: 1px solid #fde68a; color: #92400e; font-weight: 700; }
+      .preview-row.main b { color: #b45309; font-size: 18px; }
+
+      .btn { width: 100%; padding: 15px; font-size: 17px; font-weight: 700; border-radius: 14px; border: none; cursor: pointer; background: #b45309; color: #fff; font-family: inherit; transition: all 0.15s; }
+      .btn:active { transform: scale(0.97); }
+
+      .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+      .stat { background: #f6f6f6; border-radius: 12px; padding: 12px; }
+      .stat-label { font-size: 11px; color: #888; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+      .stat-value { font-size: 20px; font-weight: 700; }
+      .stat.wide { grid-column: 1 / -1; background: #e8f5ef; }
+      .stat.wide .stat-label { color: #085041; }
+      .stat.wide .stat-value { color: #0f6e56; font-size: 26px; }
+
+      .day-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.4px; padding: 14px 0 6px; border-bottom: 1px solid #eee; }
+      .day-head:first-child { padding-top: 0; }
+      .row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #f3f3f3; }
+      .row-main { font-size: 15px; font-weight: 600; }
+      .row-sub { font-size: 12px; color: #999; margin-top: 2px; }
+      .row-right { display: flex; align-items: center; gap: 10px; }
+      .row-ours { font-size: 15px; font-weight: 700; color: #0f6e56; }
+      .del { color: #ccc; cursor: pointer; font-size: 15px; padding: 5px 8px; border-radius: 7px; }
+      .del:hover { color: #c0392b; background: #fdecea; }
+
+      .empty, .loader { text-align: center; padding: 28px; color: #aaa; font-size: 14px; }
+
+      .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+      .tab { flex: 1; padding: 11px 6px; font-size: 15px; font-weight: 600; text-align: center; border-radius: 12px; border: 1.5px solid #d0d0d0; background: #fff; color: #666; cursor: pointer; font-family: inherit; }
+      .tab.active { background: #b45309; color: #fff; border-color: #b45309; }
+      .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+      .seg button { padding: 12px 6px; font-size: 15px; font-weight: 600; border-radius: 12px; border: 1.5px solid #ddd; background: #fff; color: #666; cursor: pointer; font-family: inherit; }
+      .seg button.on { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+      .pay-btn { padding: 7px 12px; font-size: 13px; font-weight: 700; border-radius: 10px; border: 1.5px solid #b45309; background: #fff; color: #b45309; cursor: pointer; font-family: inherit; }
+      .hint { font-size: 13px; color: #777; min-height: 18px; margin-bottom: 10px; }
+      .row-amt { font-size: 12px; color: #b45309; margin-top: 2px; text-align: right; }
+
+      .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px); background: #b45309; color: #fff; padding: 13px 28px; border-radius: 50px; font-size: 15px; font-weight: 600; z-index: 9999; opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .toast.error { background: #c0392b; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="header">
+        <a href="index.html">&#8249; Home</a>
+        <h1>Aminul's Sales</h1>
+        <p>Bottles sold, his cut, and your share</p>
+      </div>
+
+      <div class="section">
+        <div class="tabs">
+          <button class="tab active" id="tab-sales" onclick="showView('sales')">Sales</button>
+          <button class="tab" id="tab-baki" onclick="showView('baki')">Baki</button>
+        </div>
+
+        <div id="view-sales">
+        <!-- Pay today -->
+        <div class="pay-box">
+          <div>
+            <div class="pay-label">Pay Aminul today</div>
+            <div class="pay-sub" id="pay-sub">Loading...</div>
+          </div>
+          <div class="pay-value" id="pay-value">—</div>
+        </div>
+
+        <!-- Entry -->
+        <div class="card">
+          <div class="card-title">Add Sales</div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="f-date" />
+          </div>
+          <div class="two">
+            <div class="form-group">
+              <label>Bottles sold</label>
+              <input type="number" id="f-pieces" placeholder="0" min="1" inputmode="numeric" oninput="updatePreview()" />
+            </div>
+            <div class="form-group">
+              <label>Price per bottle (৳)</label>
+              <input type="number" id="f-price" placeholder="0" min="1" inputmode="numeric" oninput="updatePreview()" />
+            </div>
+          </div>
+
+          <div class="preview" id="preview">
+            <div class="preview-row"><span>Total collected</span><b id="pv-total">—</b></div>
+            <div class="preview-row"><span>Aminul's cut</span><b id="pv-cut">—</b></div>
+            <div class="preview-row main"><span>Your share</span><b id="pv-ours">—</b></div>
+          </div>
+
+          <button class="btn" onclick="saveSale()">&#10003; Save</button>
+        </div>
+
+        <!-- Month -->
+        <div class="card">
+          <div class="form-group">
+            <select id="month-select" onchange="loadMonth()"></select>
+          </div>
+          <div class="stat-grid" id="month-stats"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Entries</div>
+          <div id="list"><div class="loader">Loading...</div></div>
+        </div>
+        </div>
+
+        <!-- ══ BAKI ══ -->
+        <div id="view-baki" style="display:none">
+          <div class="pay-box">
+            <div>
+              <div class="pay-label">Total baki</div>
+              <div class="pay-sub" id="b-sub">Loading...</div>
+            </div>
+            <div class="pay-value" id="b-val">—</div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Record baki</div>
+            <div class="seg">
+              <button id="bm-credit" class="on" onclick="setBakiMode('credit')">Took on baki</button>
+              <button id="bm-paid" onclick="setBakiMode('paid')">Paid back</button>
+            </div>
+            <div class="form-group">
+              <label>Customer</label>
+              <select id="b-cust" onchange="bakiPreview()"></select>
+            </div>
+            <div class="two">
+              <div class="form-group">
+                <label>Bottles</label>
+                <input type="number" id="b-pieces" min="1" placeholder="0" inputmode="numeric" oninput="bakiPreview()" />
+              </div>
+              <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="b-date" />
+              </div>
+            </div>
+            <div class="hint" id="b-hint"></div>
+            <button class="btn" onclick="saveBaki()">&#10003; Save</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Who owes us</div>
+            <div id="b-owe"><div class="loader">Loading...</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Recent activity</div>
+            <div id="b-recent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const AMINUL_CUT = 15; // ৳ Aminul keeps per bottle
+
+      const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
+      const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlsbWNvdHh3b3h1eWVoZWljeXZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1NTQ1NTMsImV4cCI6MjA5MTEzMDU1M30.nRrvU9k3inwAdYZhdiaFvS9t9j9iiMA7zdZ2bCBVACg";
+      const h = { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, "Content-Type": "application/json", Prefer: "return=representation" };
+
+      const AUTH_HASH = "8e77002b3b6e0748680299dfcdc7b5889bf9e4a78833eb84c6f45e03022aa692";
+      const EDGE_FN_URL = SUPABASE_URL + "/functions/v1/secure-write";
+
+      function isLoggedIn() {
+        return localStorage.getItem("delco_auth") === AUTH_HASH;
+      }
+
+      function parsePathForWrite(path) {
+        const [table, query] = path.split("?");
+        if (!query) return { table, filter: null };
+        const params = new URLSearchParams(query);
+        for (const [key, val] of params.entries()) {
+          if (key === "select") continue;
+          if (val.startsWith("eq.")) return { table, filter: { column: key, value: val.slice(3) } };
+          if (val.startsWith("in.")) {
+            const raw = val.slice(3).replace(/^\(|\)$/g, "");
+            return { table, filter: { column: key, value: raw.split(",") } };
+          }
+        }
+        return { table, filter: null };
+      }
+
+      async function db(path, method = "GET", body = null) {
+        if (method === "GET") {
+          const r = await fetch(SUPABASE_URL + "/rest/v1/" + path, { headers: h });
+          if (!r.ok) throw new Error(await r.text());
+          return r.status === 204 ? null : r.json();
+        }
+        if (!isLoggedIn()) {
+          window.location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
+          return;
+        }
+        const password = localStorage.getItem("delco_pw") || "";
+        const actionMap = { POST: "insert", PATCH: "update", DELETE: "delete" };
+        const { table, filter } = parsePathForWrite(path);
+        const r = await fetch(EDGE_FN_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ table, action: actionMap[method], payload: body, filter, password }),
+        });
+        if (!r.ok) {
+          const errBody = await r.json().catch(() => ({}));
+          if (r.status === 401) {
+            window.location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
+            return;
+          }
+          throw new Error(errBody.error || "Request failed");
+        }
+        const json = await r.json();
+        return json.data;
+      }
+
+      const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+      function fmt(n) { return Number(n).toLocaleString("en-BD"); }
+      function pad(n) { return String(n).padStart(2, "0"); }
+      function todayStr() {
+        const t = new Date();
+        return t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate());
+      }
+      function dayLabel(s) {
+        const d = new Date(s + "T00:00:00");
+        return DAYS[d.getDay()] + ", " + d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3);
+      }
+      function monthRange(val) {
+        const [y, m] = val.split("-");
+        const last = new Date(parseInt(y), parseInt(m), 0).getDate();
+        return { from: `${y}-${m}-01`, to: `${y}-${m}-${pad(last)}` };
+      }
+      function showToast(msg, isError = false) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.className = "toast show" + (isError ? " error" : "");
+        setTimeout(() => (t.className = "toast"), 2800);
+      }
+
+      function populateMonths() {
+        const now = new Date();
+        let opts = "";
+        for (let i = 0; i < 12; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const val = d.getFullYear() + "-" + pad(d.getMonth() + 1);
+          opts += `<option value="${val}" ${i === 0 ? "selected" : ""}>${MONTHS[d.getMonth()]} ${d.getFullYear()}</option>`;
+        }
+        document.getElementById("month-select").innerHTML = opts;
+      }
+
+      // ── live preview while typing ──
+      function updatePreview() {
+        const pieces = parseInt(document.getElementById("f-pieces").value) || 0;
+        const price = parseFloat(document.getElementById("f-price").value) || 0;
+        const box = document.getElementById("preview");
+        if (pieces <= 0 || price <= 0) { box.style.display = "none"; return; }
+        const total = pieces * price, cut = pieces * AMINUL_CUT;
+        document.getElementById("pv-total").textContent = fmt(total) + "৳";
+        document.getElementById("pv-cut").textContent = fmt(cut) + "৳";
+        document.getElementById("pv-ours").textContent = fmt(total - cut) + "৳";
+        box.style.display = "block";
+      }
+
+      // ── save ──
+      async function saveSale() {
+        const date = document.getElementById("f-date").value;
+        const pieces = parseInt(document.getElementById("f-pieces").value);
+        const price = parseFloat(document.getElementById("f-price").value);
+        if (!date) return showToast("Pick a date", true);
+        if (!pieces || pieces < 1) return showToast("Enter bottles sold", true);
+        if (!price || price < 1) return showToast("Enter the price per bottle", true);
+        try {
+          await db("aminul_sales", "POST", { date, pieces, price_per_bottle: price });
+          document.getElementById("f-pieces").value = ""; // keep the price — it's usually the same next time
+          document.getElementById("preview").style.display = "none";
+          showToast("Saved ✓");
+          loadToday();
+          loadMonth();
+        } catch (e) {
+          showToast("Something went wrong", true);
+        }
+      }
+
+      async function deleteSale(id) {
+        if (!confirm("Delete this entry?")) return;
+        try {
+          await db("aminul_sales?id=eq." + id, "DELETE");
+          showToast("Deleted");
+          loadToday();
+          loadMonth();
+        } catch (e) {
+          showToast("Something went wrong", true);
+        }
+      }
+
+      // ── "pay today" box ──
+      async function loadToday() {
+        try {
+          const rows = await db(`aminul_sales?date=eq.${todayStr()}&select=pieces`);
+          const pcs = rows.reduce((s, r) => s + r.pieces, 0);
+          document.getElementById("pay-value").textContent = fmt(pcs * AMINUL_CUT) + "৳";
+          document.getElementById("pay-sub").textContent = pcs > 0 ? fmt(pcs) + " bottles × " + AMINUL_CUT + "৳" : "No sales entered today";
+        } catch (e) {
+          document.getElementById("pay-sub").textContent = "Couldn't load";
+        }
+      }
+
+      // ── month summary + list ──
+      async function loadMonth() {
+        const listEl = document.getElementById("list");
+        const statsEl = document.getElementById("month-stats");
+        listEl.innerHTML = '<div class="loader">Loading...</div>';
+        const { from, to } = monthRange(document.getElementById("month-select").value);
+        try {
+          const rows = await db(`aminul_sales?date=gte.${from}&date=lte.${to}&order=date.desc,created_at.desc&select=*`);
+
+          let pcs = 0, total = 0;
+          rows.forEach((r) => { pcs += r.pieces; total += r.pieces * r.price_per_bottle; });
+          const cut = pcs * AMINUL_CUT;
+
+          statsEl.innerHTML = `
+            <div class="stat"><div class="stat-label">Bottles</div><div class="stat-value">${fmt(pcs)}</div></div>
+            <div class="stat"><div class="stat-label">Collected</div><div class="stat-value">${fmt(total)}৳</div></div>
+            <div class="stat"><div class="stat-label">Aminul's cut</div><div class="stat-value">${fmt(cut)}৳</div></div>
+            <div class="stat wide"><div class="stat-label">Your share</div><div class="stat-value">${fmt(total - cut)}৳</div></div>`;
+
+          if (!rows.length) { listEl.innerHTML = '<div class="empty">No entries this month</div>'; return; }
+
+          const byDay = {};
+          rows.forEach((r) => { (byDay[r.date] = byDay[r.date] || []).push(r); });
+
+          listEl.innerHTML = Object.keys(byDay).sort().reverse().map((date) => {
+            const day = byDay[date];
+            const dayPcs = day.reduce((s, r) => s + r.pieces, 0);
+            const items = day.map((r) => `
+              <div class="row">
+                <div>
+                  <div class="row-main">${fmt(r.pieces)} × ${fmt(r.price_per_bottle)}৳</div>
+                  <div class="row-sub">Collected ${fmt(r.pieces * r.price_per_bottle)}৳</div>
+                </div>
+                <div class="row-right">
+                  <span class="row-ours">${fmt(r.pieces * (r.price_per_bottle - AMINUL_CUT))}৳</span>
+                  <span class="del" onclick="deleteSale('${r.id}')">&#10005;</span>
+                </div>
+              </div>`).join("");
+            return `<div class="day-head"><span>${dayLabel(date)}</span><span>${fmt(dayPcs)} bottles</span></div>${items}`;
+          }).join("");
+        } catch (e) {
+          statsEl.innerHTML = "";
+          listEl.innerHTML = '<div class="empty">Something went wrong</div>';
+        }
+      }
+
+      // ══════════════ BAKI (who owes us) ══════════════
+      let customers = [], bakiRows = [], bakiMode = "credit", bakiLoaded = false;
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+      }
+
+      function showView(v) {
+        document.getElementById("view-sales").style.display = v === "sales" ? "block" : "none";
+        document.getElementById("view-baki").style.display = v === "baki" ? "block" : "none";
+        document.getElementById("tab-sales").classList.toggle("active", v === "sales");
+        document.getElementById("tab-baki").classList.toggle("active", v === "baki");
+        if (v === "baki" && !bakiLoaded) loadBaki();
+      }
+
+      function bakiBalance(cid) {
+        return bakiRows.filter((r) => r.customer_id === cid).reduce((s, r) => s + (r.type === "credit" ? r.pieces : -r.pieces), 0);
+      }
+      function customerById(id) { return customers.find((c) => c.id === id); }
+
+      async function loadBaki() {
+        try {
+          [customers, bakiRows] = await Promise.all([
+            db("customers?order=name.asc&select=id,name,price_per_piece"),
+            db("baki_entries?order=created_at.desc&select=*"),
+          ]);
+          bakiLoaded = true;
+          const sel = document.getElementById("b-cust");
+          const keep = sel.value;
+          sel.innerHTML = customers.length
+            ? customers.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("")
+            : '<option value="">No customers yet — add them in Customer List</option>';
+          if (keep && customerById(keep)) sel.value = keep;
+          renderBaki();
+          bakiPreview();
+        } catch (e) {
+          document.getElementById("b-owe").innerHTML = '<div class="empty">Something went wrong</div>';
+        }
+      }
+
+      function renderBaki() {
+        const owing = customers
+          .map((c) => ({ c, b: bakiBalance(c.id) }))
+          .filter((x) => x.b > 0)
+          .sort((a, b) => b.b * b.c.price_per_piece - a.b * a.c.price_per_piece);
+        const totalPcs = owing.reduce((s, x) => s + x.b, 0);
+        const totalMoney = owing.reduce((s, x) => s + x.b * x.c.price_per_piece, 0);
+
+        document.getElementById("b-val").textContent = fmt(totalMoney) + "৳";
+        document.getElementById("b-sub").textContent = totalPcs > 0 ? fmt(totalPcs) + " bottles owed" : "Nobody owes anything";
+
+        document.getElementById("b-owe").innerHTML = owing.length
+          ? owing.map((x) => `
+              <div class="row">
+                <div>
+                  <div class="row-main">${esc(x.c.name)}</div>
+                  <div class="row-sub">${fmt(x.c.price_per_piece)}৳ per bottle</div>
+                </div>
+                <div class="row-right">
+                  <div>
+                    <div class="row-main" style="text-align:right">${fmt(x.b)} bottles</div>
+                    <div class="row-amt">${fmt(x.b * x.c.price_per_piece)}৳</div>
+                  </div>
+                  <button class="pay-btn" onclick="payFor('${x.c.id}')">Paid</button>
+                </div>
+              </div>`).join("")
+          : '<div class="empty">All clear</div>';
+
+        const recent = bakiRows.slice(0, 6);
+        document.getElementById("b-recent").innerHTML = recent.length
+          ? recent.map((r) => {
+              const c = customerById(r.customer_id);
+              return `
+              <div class="row">
+                <div>
+                  <div class="row-main" style="font-size:14px">${esc(c ? c.name : "Unknown")} ${r.type === "credit" ? "took" : "paid back"} ${fmt(r.pieces)}</div>
+                  <div class="row-sub">${dayLabel(r.date)}</div>
+                </div>
+                <span class="del" onclick="deleteBaki('${r.id}')">&#10005;</span>
+              </div>`;
+            }).join("")
+          : '<div class="empty">Nothing yet</div>';
+      }
+
+      function setBakiMode(m) {
+        bakiMode = m;
+        document.getElementById("bm-credit").classList.toggle("on", m === "credit");
+        document.getElementById("bm-paid").classList.toggle("on", m === "paid");
+        bakiPreview();
+      }
+
+      function bakiPreview() {
+        const c = customerById(document.getElementById("b-cust").value);
+        const p = parseInt(document.getElementById("b-pieces").value) || 0;
+        let text = "";
+        if (c && p > 0) text = fmt(p) + " bottles × " + fmt(c.price_per_piece) + "৳ = " + fmt(p * c.price_per_piece) + "৳";
+        else if (c && bakiMode === "paid") text = esc(c.name) + " owes " + fmt(bakiBalance(c.id)) + " bottles";
+        document.getElementById("b-hint").innerHTML = text;
+      }
+
+      function payFor(id) {
+        setBakiMode("paid");
+        document.getElementById("b-cust").value = id;
+        document.getElementById("b-pieces").value = bakiBalance(id);
+        bakiPreview();
+        document.getElementById("b-pieces").focus();
+        document.getElementById("b-pieces").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      async function saveBaki() {
+        const customer_id = document.getElementById("b-cust").value;
+        const date = document.getElementById("b-date").value;
+        const pieces = parseInt(document.getElementById("b-pieces").value);
+        if (!customer_id) return showToast("Pick a customer", true);
+        if (!date) return showToast("Pick a date", true);
+        if (!pieces || pieces < 1) return showToast("Enter the number of bottles", true);
+        if (bakiMode === "paid" && pieces > bakiBalance(customer_id)) {
+          return showToast(customerById(customer_id).name + " only owes " + fmt(bakiBalance(customer_id)) + " bottles", true);
+        }
+        try {
+          await db("baki_entries", "POST", { customer_id, date, pieces, type: bakiMode });
+          document.getElementById("b-pieces").value = "";
+          showToast("Saved ✓");
+          await loadBaki();
+        } catch (e) {
+          showToast("Something went wrong", true);
+        }
+      }
+
+      async function deleteBaki(id) {
+        if (!confirm("Delete this entry?")) return;
+        try {
+          await db("baki_entries?id=eq." + id, "DELETE");
+          showToast("Deleted");
+          await loadBaki();
+        } catch (e) {
+          showToast("Something went wrong", true);
+        }
+      }
+
+      document.getElementById("b-date").value = todayStr();
+
+      document.getElementById("f-date").value = todayStr();
+      populateMonths();
+      loadToday();
+      loadMonth();
+    </script>
+  </body>
+</html>
