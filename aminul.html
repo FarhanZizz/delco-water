@@ -30,6 +30,8 @@
       select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23666' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
       .form-group { margin-bottom: 14px; }
       .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .price-line + .price-line { border-top: 1px solid #f0e5d8; padding-top: 12px; margin-top: 2px; }
+      .btn:disabled { opacity: .65; cursor: wait; }
 
       .preview { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; display: none; }
       .preview-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 14px; color: #666; }
@@ -67,6 +69,13 @@
       .seg button { padding: 12px 6px; font-size: 15px; font-weight: 600; border-radius: 12px; border: 1.5px solid #ddd; background: #fff; color: #666; cursor: pointer; font-family: inherit; }
       .seg button.on { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
       .pay-btn { padding: 7px 12px; font-size: 13px; font-weight: 700; border-radius: 10px; border: 1.5px solid #b45309; background: #fff; color: #b45309; cursor: pointer; font-family: inherit; }
+      .history-btn { padding: 6px 9px; font-size: 12px; font-weight: 600; border-radius: 9px; border: 1px solid #d6d6d6; background: #fff; color: #555; cursor: pointer; font-family: inherit; margin-top: 6px; }
+      .baki-history { display: none; background: #fafafa; border: 1px solid #eee; border-radius: 11px; padding: 10px 12px; margin: 0 0 10px; }
+      .baki-history.open { display: block; }
+      .history-line { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+      .history-line:last-child { border-bottom: 0; }
+      .history-took { color: #92400e; font-weight: 700; }
+      .history-paid { color: #0f6e56; font-weight: 700; }
       .hint { font-size: 13px; color: #777; min-height: 18px; margin-bottom: 10px; }
       .row-amt { font-size: 12px; color: #b45309; margin-top: 2px; text-align: right; }
 
@@ -84,6 +93,13 @@
       </div>
 
       <div class="section">
+        <div class="card" id="shared-monthly-summary">
+          <div class="form-group">
+            <select id="month-select" aria-label="Select summary month" onchange="loadMonth()"></select>
+          </div>
+          <div class="stat-grid" id="month-stats"></div>
+        </div>
+
         <div class="tabs">
           <button class="tab active" id="tab-sales" onclick="showView('sales')">Sales</button>
           <button class="tab" id="tab-baki" onclick="showView('baki')">Baki</button>
@@ -106,38 +122,30 @@
             <label>Date</label>
             <input type="date" id="f-date" />
           </div>
-          <div class="two">
-            <div class="form-group">
-              <label>Bottles sold</label>
-              <input type="number" id="f-pieces" placeholder="0" min="1" inputmode="numeric" oninput="updatePreview()" />
-            </div>
-            <div class="form-group">
-              <label>Price per bottle (৳)</label>
-              <input type="number" id="f-price" placeholder="0" min="1" inputmode="numeric" oninput="updatePreview()" />
+          <div id="price-lines">
+            <div class="price-line two">
+              <div class="form-group">
+                <label>Bottles sold</label>
+                <input type="number" class="f-pieces" placeholder="0" min="1" inputmode="numeric" oninput="updatePreview()" />
+              </div>
+              <div class="form-group">
+                <label>Price per bottle (৳)</label>
+                <input type="number" class="f-price" placeholder="e.g. 50" min="1" inputmode="numeric" oninput="updatePreview()" />
+              </div>
             </div>
           </div>
+          <button type="button" class="btn" style="background:#fff7ed;color:#92400e;border:1.5px dashed #d97706;margin:-2px 0 14px" onclick="addPriceLine()">＋ Add another price</button>
 
           <div class="preview" id="preview">
+            <div class="preview-row"><span>Total bottles</span><b id="pv-pieces">—</b></div>
             <div class="preview-row"><span>Total collected</span><b id="pv-total">—</b></div>
             <div class="preview-row"><span>Aminul's cut</span><b id="pv-cut">—</b></div>
             <div class="preview-row main"><span>Your share</span><b id="pv-ours">—</b></div>
           </div>
 
-          <button class="btn" onclick="saveSale()">&#10003; Save</button>
+          <button class="btn" id="save-sale-btn" onclick="saveSale()">&#10003; Save day's sales</button>
         </div>
 
-        <!-- Month -->
-        <div class="card">
-          <div class="form-group">
-            <select id="month-select" onchange="loadMonth()"></select>
-          </div>
-          <div class="stat-grid" id="month-stats"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Entries</div>
-          <div id="list"><div class="loader">Loading...</div></div>
-        </div>
         </div>
 
         <!-- ══ BAKI ══ -->
@@ -179,11 +187,16 @@
             <div id="b-owe"><div class="loader">Loading...</div></div>
           </div>
 
-          <div class="card">
-            <div class="card-title">Recent activity</div>
-            <div id="b-recent"></div>
-          </div>
         </div>
+
+        <div class="card" id="shared-activity-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
+            <div class="card-title" style="margin:0">Daily activity</div>
+            <select id="activity-month-select" aria-label="Filter activity by month" style="width:auto;min-width:145px;padding:9px 30px 9px 10px;font-size:14px" onchange="loadActivity()"></select>
+          </div>
+          <div id="activity-list"><div class="loader">Loading...</div></div>
+        </div>
+
       </div>
     </div>
 
@@ -292,108 +305,231 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
           opts += `<option value="${val}" ${i === 0 ? "selected" : ""}>${MONTHS[d.getMonth()]} ${d.getFullYear()}</option>`;
         }
         document.getElementById("month-select").innerHTML = opts;
+        document.getElementById("activity-month-select").innerHTML = opts;
       }
 
-      // ── live preview while typing ──
+      // ── Multiple price lines for one day's entry ──
+      function addPriceLine() {
+        const wrap = document.getElementById("price-lines");
+        const line = document.createElement("div");
+        line.className = "price-line two";
+        line.innerHTML = `
+          <div class="form-group">
+            <label>Bottles sold</label>
+            <input type="number" class="f-pieces" placeholder="0" min="1" inputmode="numeric" oninput="updatePreview()" />
+          </div>
+          <div class="form-group" style="position:relative">
+            <label>Price per bottle (৳)</label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <input type="number" class="f-price" placeholder="e.g. 30" min="1" inputmode="numeric" oninput="updatePreview()" />
+              <button type="button" aria-label="Remove price line" onclick="removePriceLine(this)" style="border:0;background:#fdecea;color:#c0392b;border-radius:9px;padding:0 12px;height:48px;font-size:20px">×</button>
+            </div>
+          </div>`;
+        wrap.appendChild(line);
+        line.querySelector(".f-pieces").focus();
+      }
+
+      function removePriceLine(button) {
+        const wrap = document.getElementById("price-lines");
+        if (wrap.children.length <= 1) return showToast("Keep at least one price line", true);
+        button.closest(".price-line").remove();
+        updatePreview();
+      }
+
+      function getSaleLines() {
+        return [...document.querySelectorAll("#price-lines .price-line")].map(line => ({
+          pieces: parseInt(line.querySelector(".f-pieces").value, 10) || 0,
+          price: parseFloat(line.querySelector(".f-price").value) || 0
+        }));
+      }
+
       function updatePreview() {
-        const pieces = parseInt(document.getElementById("f-pieces").value) || 0;
-        const price = parseFloat(document.getElementById("f-price").value) || 0;
+        const lines = getSaleLines().filter(x => x.pieces > 0 && x.price > 0);
         const box = document.getElementById("preview");
-        if (pieces <= 0 || price <= 0) { box.style.display = "none"; return; }
-        const total = pieces * price, cut = pieces * AMINUL_CUT;
+        if (!lines.length) { box.style.display = "none"; return; }
+        const pieces = lines.reduce((sum, x) => sum + x.pieces, 0);
+        const total = lines.reduce((sum, x) => sum + x.pieces * x.price, 0);
+        const cut = pieces * AMINUL_CUT;
+        document.getElementById("pv-pieces").textContent = fmt(pieces);
         document.getElementById("pv-total").textContent = fmt(total) + "৳";
         document.getElementById("pv-cut").textContent = fmt(cut) + "৳";
         document.getElementById("pv-ours").textContent = fmt(total - cut) + "৳";
         box.style.display = "block";
       }
 
-      // ── save ──
+      // One Save action sends every price line in a single insert request.
+      // Rows share the same date and are displayed together as one day in the history.
       async function saveSale() {
         const date = document.getElementById("f-date").value;
-        const pieces = parseInt(document.getElementById("f-pieces").value);
-        const price = parseFloat(document.getElementById("f-price").value);
+        const lines = getSaleLines();
         if (!date) return showToast("Pick a date", true);
-        if (!pieces || pieces < 1) return showToast("Enter bottles sold", true);
-        if (!price || price < 1) return showToast("Enter the price per bottle", true);
+        if (!lines.length || lines.some(x => !x.pieces || x.pieces < 1 || !x.price || x.price < 1)) {
+          return showToast("Fill in bottles and price for every line", true);
+        }
+        const payload = lines.map(x => ({ date, pieces: x.pieces, price_per_bottle: x.price }));
+        const saveButton = document.getElementById("save-sale-btn");
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
         try {
-          await db("aminul_sales", "POST", { date, pieces, price_per_bottle: price });
-          document.getElementById("f-pieces").value = ""; // keep the price — it's usually the same next time
+          await db("aminul_sales", "POST", payload);
+          document.getElementById("price-lines").innerHTML = `
+            <div class="price-line two">
+              <div class="form-group"><label>Bottles sold</label><input type="number" class="f-pieces" placeholder="0" min="1" inputmode="numeric" oninput="updatePreview()" /></div>
+              <div class="form-group"><label>Price per bottle (৳)</label><input type="number" class="f-price" placeholder="0" min="1" inputmode="numeric" oninput="updatePreview()" /></div>
+            </div>`;
           document.getElementById("preview").style.display = "none";
-          showToast("Saved ✓");
-          loadToday();
-          loadMonth();
+          showToast("Day's sales saved ✓");
+          await Promise.all([loadToday(), loadMonth(), loadActivity()]);
         } catch (e) {
-          showToast("Something went wrong", true);
+          console.error(e);
+          showToast(e.message || "Couldn't save sales. Check your connection and try again.", true);
+        } finally {
+          saveButton.disabled = false;
+          saveButton.innerHTML = "&#10003; Save day's sales";
         }
       }
 
+      // ── delete a sales price line ──
       async function deleteSale(id) {
         if (!confirm("Delete this entry?")) return;
         try {
-          await db("aminul_sales?id=eq." + id, "DELETE");
+          await db("aminul_sales?id=eq." + encodeURIComponent(id), "DELETE");
           showToast("Deleted");
-          loadToday();
-          loadMonth();
+          await Promise.all([loadToday(), loadMonth(), loadActivity()]);
         } catch (e) {
-          showToast("Something went wrong", true);
+          console.error(e);
+          showToast(e.message || "Couldn't delete this entry", true);
         }
       }
 
       // ── "pay today" box ──
       async function loadToday() {
         try {
-          const rows = await db(`aminul_sales?date=eq.${todayStr()}&select=pieces`);
-          const pcs = rows.reduce((s, r) => s + r.pieces, 0);
-          document.getElementById("pay-value").textContent = fmt(pcs * AMINUL_CUT) + "৳";
-          document.getElementById("pay-sub").textContent = pcs > 0 ? fmt(pcs) + " bottles × " + AMINUL_CUT + "৳" : "No sales entered today";
+          const today = todayStr();
+          const [salesRows, bakiTodayRows] = await Promise.all([
+            db(`aminul_sales?date=eq.${today}&select=pieces`),
+            db(`baki_entries?date=eq.${today}&type=eq.credit&select=pieces`),
+          ]);
+          const cashPcs = salesRows.reduce((sum, row) => sum + Number(row.pieces || 0), 0);
+          const bakiPcs = bakiTodayRows.reduce((sum, row) => sum + Number(row.pieces || 0), 0);
+          const totalPcs = cashPcs + bakiPcs;
+          document.getElementById("pay-value").textContent = fmt(totalPcs * AMINUL_CUT) + "৳";
+          document.getElementById("pay-sub").textContent = totalPcs > 0
+            ? `${fmt(cashPcs)} cash + ${fmt(bakiPcs)} baki = ${fmt(totalPcs)} bottles × ${AMINUL_CUT}৳`
+            : "No cash sales or baki entered today";
         } catch (e) {
+          console.error(e);
           document.getElementById("pay-sub").textContent = "Couldn't load";
         }
       }
 
-      // ── month summary + list ──
+      // Shared monthly summary, visible on both tabs.
       async function loadMonth() {
-        const listEl = document.getElementById("list");
         const statsEl = document.getElementById("month-stats");
-        listEl.innerHTML = '<div class="loader">Loading...</div>';
         const { from, to } = monthRange(document.getElementById("month-select").value);
+        statsEl.innerHTML = '<div class="loader" style="grid-column:1/-1">Loading summary...</div>';
         try {
-          const rows = await db(`aminul_sales?date=gte.${from}&date=lte.${to}&order=date.desc,created_at.desc&select=*`);
-
-          let pcs = 0, total = 0;
-          rows.forEach((r) => { pcs += r.pieces; total += r.pieces * r.price_per_bottle; });
-          const cut = pcs * AMINUL_CUT;
+          const [salesRows, paidRows, allBakiRows, customerRows] = await Promise.all([
+            db(`aminul_sales?date=gte.${from}&date=lte.${to}&select=pieces,price_per_bottle`),
+            db(`baki_entries?date=gte.${from}&date=lte.${to}&type=eq.paid&select=pieces,customer_id`),
+            db(`baki_entries?date=lte.${to}&select=pieces,customer_id,type,date`),
+            db("customers?select=id,price_per_piece"),
+          ]);
+          const customerMap = Object.fromEntries(customerRows.map(c => [c.id, Number(c.price_per_piece || 0)]));
+          const cashPieces = salesRows.reduce((sum, r) => sum + Number(r.pieces || 0), 0);
+          const cashCollected = salesRows.reduce((sum, r) => sum + Number(r.pieces || 0) * Number(r.price_per_bottle || 0), 0);
+          const bakiPiecesSold = allBakiRows
+            .filter(r => r.type === "credit" && r.date >= from && r.date <= to)
+            .reduce((sum, r) => sum + Number(r.pieces || 0), 0);
+          const collectedFromBaki = paidRows.reduce((sum, r) => sum + Number(r.pieces || 0) * Number(customerMap[r.customer_id] || 0), 0);
+          const outstandingByCustomer = {};
+          allBakiRows.forEach(r => {
+            const key = r.customer_id;
+            if (!outstandingByCustomer[key]) outstandingByCustomer[key] = 0;
+            outstandingByCustomer[key] += r.type === "credit" ? Number(r.pieces || 0) : -Number(r.pieces || 0);
+          });
+          const bakiAmount = Object.entries(outstandingByCustomer)
+            .reduce((sum, [id, pieces]) => sum + Math.max(0, pieces) * Number(customerMap[id] || 0), 0);
+          const soldPieces = cashPieces + bakiPiecesSold;
+          const collected = cashCollected + collectedFromBaki;
+          const cut = soldPieces * AMINUL_CUT;
+          const profit = collected + bakiAmount - cut;
 
           statsEl.innerHTML = `
-            <div class="stat"><div class="stat-label">Bottles</div><div class="stat-value">${fmt(pcs)}</div></div>
-            <div class="stat"><div class="stat-label">Collected</div><div class="stat-value">${fmt(total)}৳</div></div>
+            <div class="stat"><div class="stat-label">Bottles sold</div><div class="stat-value">${fmt(soldPieces)}</div></div>
+            <div class="stat"><div class="stat-label">Collected</div><div class="stat-value">${fmt(collected)}৳</div></div>
+            <div class="stat"><div class="stat-label">Baki</div><div class="stat-value">${fmt(bakiAmount)}৳</div></div>
             <div class="stat"><div class="stat-label">Aminul's cut</div><div class="stat-value">${fmt(cut)}৳</div></div>
-            <div class="stat wide"><div class="stat-label">Your share</div><div class="stat-value">${fmt(total - cut)}৳</div></div>`;
+            <div class="stat wide"><div class="stat-label">Your profit</div><div class="stat-value">${fmt(profit)}৳</div></div>`;
+        } catch (e) {
+          console.error(e);
+          statsEl.innerHTML = '<div class="empty" style="grid-column:1/-1">Could not load monthly summary</div>';
+        }
+      }
 
-          if (!rows.length) { listEl.innerHTML = '<div class="empty">No entries this month</div>'; return; }
+      // Shared daily activity log for both Sales and Baki tabs.
+      async function loadActivity() {
+        const target = document.getElementById("activity-list");
+        const month = document.getElementById("activity-month-select").value;
+        if (!month) return;
+        target.innerHTML = '<div class="loader">Loading...</div>';
+        const { from, to } = monthRange(month);
+        try {
+          const [sales, baki, customerRows] = await Promise.all([
+            db(`aminul_sales?date=gte.${from}&date=lte.${to}&order=date.desc,created_at.desc&select=*`),
+            db(`baki_entries?date=gte.${from}&date=lte.${to}&type=eq.credit&order=date.desc,created_at.desc&select=*`),
+            db("customers?select=id,name,price_per_piece"),
+          ]);
+          const customerMap = Object.fromEntries(customerRows.map(c => [c.id, c]));
+          const dates = [...new Set([...sales.map(r => r.date), ...baki.map(r => r.date)])].sort().reverse();
+          if (!dates.length) {
+            target.innerHTML = '<div class="empty">No activity this month</div>';
+            return;
+          }
+          const byDate = {};
+          dates.forEach(date => byDate[date] = { cash: [], baki: [] });
+          sales.forEach(r => byDate[r.date].cash.push(r));
+          baki.forEach(r => byDate[r.date].baki.push(r));
 
-          const byDay = {};
-          rows.forEach((r) => { (byDay[r.date] = byDay[r.date] || []).push(r); });
-
-          listEl.innerHTML = Object.keys(byDay).sort().reverse().map((date) => {
-            const day = byDay[date];
-            const dayPcs = day.reduce((s, r) => s + r.pieces, 0);
-            const items = day.map((r) => `
-              <div class="row">
-                <div>
-                  <div class="row-main">${fmt(r.pieces)} × ${fmt(r.price_per_bottle)}৳</div>
-                  <div class="row-sub">Collected ${fmt(r.pieces * r.price_per_bottle)}৳</div>
-                </div>
-                <div class="row-right">
-                  <span class="row-ours">${fmt(r.pieces * (r.price_per_bottle - AMINUL_CUT))}৳</span>
-                  <span class="del" onclick="deleteSale('${r.id}')">&#10005;</span>
-                </div>
-              </div>`).join("");
-            return `<div class="day-head"><span>${dayLabel(date)}</span><span>${fmt(dayPcs)} bottles</span></div>${items}`;
+          target.innerHTML = dates.map(date => {
+            const day = byDate[date];
+            const cashPieces = day.cash.reduce((sum, r) => sum + Number(r.pieces || 0), 0);
+            const cashAmount = day.cash.reduce((sum, r) => sum + Number(r.pieces || 0) * Number(r.price_per_bottle || 0), 0);
+            const bakiByCustomer = {};
+            day.baki.forEach(r => {
+              const c = customerMap[r.customer_id];
+              const key = r.customer_id;
+              if (!bakiByCustomer[key]) bakiByCustomer[key] = { name: c ? c.name : "Unknown customer", pieces: 0, amount: 0, rows: [] };
+              bakiByCustomer[key].pieces += Number(r.pieces || 0);
+              bakiByCustomer[key].amount += Number(r.pieces || 0) * Number(c?.price_per_piece || 0);
+              bakiByCustomer[key].rows.push(r);
+            });
+            const bakiGroups = Object.values(bakiByCustomer);
+            const bakiPieces = bakiGroups.reduce((sum, x) => sum + x.pieces, 0);
+            const totalPieces = cashPieces + bakiPieces;
+            const cashDetails = day.cash.length ? day.cash.map(r => `
+              <div class="row-sub" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <span>${fmt(r.pieces)} × ${fmt(r.price_per_bottle)}৳ = ${fmt(r.pieces * r.price_per_bottle)}৳</span>
+                <span class="del" onclick="deleteSale('${r.id}')">&#10005;</span>
+              </div>`).join("") : '<div class="row-sub">No cash sales</div>';
+            const bakiDetails = bakiGroups.length ? bakiGroups.map(group => `
+              <div style="margin-top:7px">
+                <div class="row-main" style="font-size:13px">${esc(group.name)}: ${fmt(group.pieces)} bottles, ${fmt(group.amount)}৳</div>
+                ${group.rows.map(r => `<div class="row-sub" style="text-align:right"><span class="del" onclick="deleteBaki('${r.id}')">&#10005;</span></div>`).join("")}
+              </div>`).join("") : '<div class="row-sub">No baki sales</div>';
+            return `
+              <div class="day-head"><span>${dayLabel(date)}</span><span>${fmt(totalPieces)} bottles total</span></div>
+              <div style="padding:10px 0 13px;border-bottom:1px solid #eee">
+                <div class="row-main" style="font-size:14px">Cash sales</div>
+                <div class="row-sub">${fmt(cashPieces)} bottles · ${fmt(cashAmount)}৳ total</div>
+                ${cashDetails}
+                <div class="row-main" style="font-size:14px;margin-top:12px">Baki sales</div>
+                ${bakiDetails}
+              </div>`;
           }).join("");
         } catch (e) {
-          statsEl.innerHTML = "";
-          listEl.innerHTML = '<div class="empty">Something went wrong</div>';
+          console.error(e);
+          target.innerHTML = '<div class="empty">Could not load activity</div>';
         }
       }
 
@@ -454,6 +590,7 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
                 <div>
                   <div class="row-main">${esc(x.c.name)}</div>
                   <div class="row-sub">${fmt(x.c.price_per_piece)}৳ per bottle</div>
+                  <button class="history-btn" onclick="toggleBakiHistory('${x.c.id}')">View history</button>
                 </div>
                 <div class="row-right">
                   <div>
@@ -462,23 +599,34 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
                   </div>
                   <button class="pay-btn" onclick="payFor('${x.c.id}')">Paid</button>
                 </div>
-              </div>`).join("")
+              </div>
+              <div class="baki-history" id="baki-history-${x.c.id}"></div>`).join("")
           : '<div class="empty">All clear</div>';
+      }
 
-        const recent = bakiRows.slice(0, 6);
-        document.getElementById("b-recent").innerHTML = recent.length
-          ? recent.map((r) => {
-              const c = customerById(r.customer_id);
-              return `
-              <div class="row">
-                <div>
-                  <div class="row-main" style="font-size:14px">${esc(c ? c.name : "Unknown")} ${r.type === "credit" ? "took" : "paid back"} ${fmt(r.pieces)}</div>
-                  <div class="row-sub">${dayLabel(r.date)}</div>
-                </div>
-                <span class="del" onclick="deleteBaki('${r.id}')">&#10005;</span>
-              </div>`;
-            }).join("")
-          : '<div class="empty">Nothing yet</div>';
+      function toggleBakiHistory(cid) {
+        const panel = document.getElementById("baki-history-" + cid);
+        if (!panel) return;
+        const button = panel.previousElementSibling?.querySelector(".history-btn");
+        const opening = !panel.classList.contains("open");
+        panel.classList.toggle("open", opening);
+        if (button) button.textContent = opening ? "Hide history" : "View history";
+        if (!opening) return;
+
+        const rows = bakiRows
+          .filter((r) => r.customer_id === cid)
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.created_at || "").localeCompare(String(b.created_at || "")));
+        const totalTaken = rows.filter((r) => r.type === "credit").reduce((sum, r) => sum + Number(r.pieces || 0), 0);
+        const totalPaid = rows.filter((r) => r.type === "paid").reduce((sum, r) => sum + Number(r.pieces || 0), 0);
+        const balance = totalTaken - totalPaid;
+        panel.innerHTML = `
+          <div style="font-size:12px;font-weight:700;color:#666;margin-bottom:5px">TRANSACTION HISTORY</div>
+          <div style="font-size:12px;color:#777;margin-bottom:7px">Taken: ${fmt(totalTaken)} · Paid back: ${fmt(totalPaid)} · Still owed: ${fmt(balance)} bottles</div>
+          ${rows.length ? rows.map((r) => `
+            <div class="history-line">
+              <span>${r.date ? new Date(r.date + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "Date unavailable"}</span>
+              <span class="${r.type === "credit" ? "history-took" : "history-paid"}">${r.type === "credit" ? "Took +" : "Paid back −"}${fmt(r.pieces)} bottles</span>
+            </div>`).join("") : '<div class="empty">No transactions found</div>'}`;
       }
 
       function setBakiMode(m) {
@@ -520,7 +668,7 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
           await db("baki_entries", "POST", { customer_id, date, pieces, type: bakiMode });
           document.getElementById("b-pieces").value = "";
           showToast("Saved ✓");
-          await loadBaki();
+          await Promise.all([loadBaki(), loadToday(), loadMonth(), loadActivity()]);
         } catch (e) {
           showToast("Something went wrong", true);
         }
@@ -531,7 +679,7 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
         try {
           await db("baki_entries?id=eq." + id, "DELETE");
           showToast("Deleted");
-          await loadBaki();
+          await Promise.all([loadBaki(), loadToday(), loadMonth(), loadActivity()]);
         } catch (e) {
           showToast("Something went wrong", true);
         }
@@ -543,6 +691,7 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
       populateMonths();
       loadToday();
       loadMonth();
+      loadActivity();
     </script>
   </body>
 </html>
