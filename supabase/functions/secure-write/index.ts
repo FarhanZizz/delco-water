@@ -17,6 +17,8 @@ const ALLOWED_TABLES = [
   "dealers",
   "entries",
   "customers",
+  "aminul_sales",
+  "baki_entries",
 ];
 
 const corsHeaders = {
