@@ -695,13 +695,37 @@
       }
 
       async function deleteCustomer(id, name) {
-        if (!confirm(name + "?\nAre you sure?")) return;
         try {
-          await db("customers?id=eq." + id, "DELETE");
+          // Check the customer's bottle ledger before allowing deletion.
+          const entries = await db(
+            "baki_entries?customer_id=eq." + encodeURIComponent(id) + "&select=pieces,type",
+          );
+          const credit = (entries || [])
+            .filter((entry) => entry.type === "credit")
+            .reduce((sum, entry) => sum + Number(entry.pieces || 0), 0);
+          const paid = (entries || [])
+            .filter((entry) => entry.type === "paid")
+            .reduce((sum, entry) => sum + Number(entry.pieces || 0), 0);
+          const outstanding = credit - paid;
+
+          if (outstanding > 0) {
+            showToast(
+              name + " still owes " + outstanding + " bottles. Record the repayment before deleting.",
+              true,
+            );
+            return;
+          }
+
+          if (!confirm(
+            "Delete " + name + "?\n\nThis customer has no outstanding bottles. Their saved Baki history will also be deleted. This action cannot be undone.",
+          )) return;
+
+          await db("customers?id=eq." + encodeURIComponent(id), "DELETE");
           showToast(name + " deleted");
           await loadCustomers();
         } catch (e) {
-          showToast("Something went wrong", true);
+          console.error("Customer deletion check failed:", e);
+          showToast("Could not verify the customer's Baki balance. Nothing was deleted.", true);
         }
       }
 

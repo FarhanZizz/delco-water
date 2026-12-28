@@ -93,13 +93,6 @@
       </div>
 
       <div class="section">
-        <div class="card" id="shared-monthly-summary">
-          <div class="form-group">
-            <select id="month-select" aria-label="Select summary month" onchange="loadMonth()"></select>
-          </div>
-          <div class="stat-grid" id="month-stats"></div>
-        </div>
-
         <div class="tabs">
           <button class="tab active" id="tab-sales" onclick="showView('sales')">Sales</button>
           <button class="tab" id="tab-baki" onclick="showView('baki')">Baki</button>
@@ -122,18 +115,7 @@
             <label>Date</label>
             <input type="date" id="f-date" />
           </div>
-          <div id="price-lines">
-            <div class="price-line two">
-              <div class="form-group">
-                <label>Bottles sold</label>
-                <input type="number" class="f-pieces" placeholder="0" min="1" inputmode="numeric" oninput="updatePreview()" />
-              </div>
-              <div class="form-group">
-                <label>Price per bottle (৳)</label>
-                <input type="number" class="f-price" placeholder="e.g. 50" min="1" inputmode="numeric" oninput="updatePreview()" />
-              </div>
-            </div>
-          </div>
+          <div id="price-lines"></div>
           <button type="button" class="btn" style="background:#fff7ed;color:#92400e;border:1.5px dashed #d97706;margin:-2px 0 14px" onclick="addPriceLine()">＋ Add another price</button>
 
           <div class="preview" id="preview">
@@ -189,11 +171,16 @@
 
         </div>
 
-        <div class="card" id="shared-activity-card">
+        <div class="card" id="shared-monthly-summary">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
-            <div class="card-title" style="margin:0">Daily activity</div>
-            <select id="activity-month-select" aria-label="Filter activity by month" style="width:auto;min-width:145px;padding:9px 30px 9px 10px;font-size:14px" onchange="loadActivity()"></select>
+            <div class="card-title" style="margin:0">Monthly summary</div>
+            <select id="month-select" aria-label="Select month" style="width:auto;min-width:145px;padding:9px 30px 9px 10px;font-size:14px" onchange="loadMonth();loadActivity()"></select>
           </div>
+          <div class="stat-grid" id="month-stats"></div>
+        </div>
+
+        <div class="card" id="shared-activity-card">
+          <div class="card-title">Daily activity</div>
           <div id="activity-list"><div class="loader">Loading...</div></div>
         </div>
 
@@ -238,7 +225,6 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
       async function db(path, method = "GET", body = null) {
         if (method === "GET") {
           const url = new URL("/rest/v1/" + path, SUPABASE_URL);
-          url.searchParams.set("apikey", SUPABASE_KEY);
           const r = await fetch(url, { headers: h });
           if (!r.ok) throw new Error(await r.text());
           return r.status === 204 ? null : r.json();
@@ -272,6 +258,11 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
       }
 
       const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      let customersCache = null;
+      async function getCustomers(fields = "id,name,price_per_piece") {
+        if (!customersCache) customersCache = await db("customers?select=id,name,price_per_piece");
+        return customersCache;
+      }
       const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
       function fmt(n) { return Number(n).toLocaleString("en-BD"); }
@@ -305,28 +296,34 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
           opts += `<option value="${val}" ${i === 0 ? "selected" : ""}>${MONTHS[d.getMonth()]} ${d.getFullYear()}</option>`;
         }
         document.getElementById("month-select").innerHTML = opts;
-        document.getElementById("activity-month-select").innerHTML = opts;
       }
 
-      // ── Multiple price lines for one day's entry ──
-      function addPriceLine() {
-        const wrap = document.getElementById("price-lines");
-        const line = document.createElement("div");
-        line.className = "price-line two";
-        line.innerHTML = `
-          <div class="form-group">
-            <label>Bottles sold</label>
-            <input type="number" class="f-pieces" placeholder="0" min="1" inputmode="numeric" oninput="updatePreview()" />
-          </div>
-          <div class="form-group" style="position:relative">
-            <label>Price per bottle (৳)</label>
-            <div style="display:flex;gap:6px;align-items:center">
-              <input type="number" class="f-price" placeholder="e.g. 30" min="1" inputmode="numeric" oninput="updatePreview()" />
-              <button type="button" aria-label="Remove price line" onclick="removePriceLine(this)" style="border:0;background:#fdecea;color:#c0392b;border-radius:9px;padding:0 12px;height:48px;font-size:20px">×</button>
+      // One template keeps the first row, added rows, and post-save reset consistent.
+      function priceLineHTML(removable = false) {
+        return `
+          <div class="price-line two">
+            <div class="form-group">
+              <label>Bottles sold</label>
+              <input type="number" class="f-pieces" placeholder="0" min="1" inputmode="numeric" oninput="updatePreview()" />
+            </div>
+            <div class="form-group" style="position:relative">
+              <label>Price per bottle (৳)</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input type="number" class="f-price" placeholder="e.g. 50" min="1" inputmode="numeric" oninput="updatePreview()" />
+                ${removable ? '<button type="button" aria-label="Remove price line" onclick="removePriceLine(this)" style="border:0;background:#fdecea;color:#c0392b;border-radius:9px;padding:0 12px;height:48px;font-size:20px">×</button>' : ''}
+              </div>
             </div>
           </div>`;
-        wrap.appendChild(line);
-        line.querySelector(".f-pieces").focus();
+      }
+
+      function resetPriceLines() {
+        document.getElementById("price-lines").innerHTML = priceLineHTML(false);
+      }
+
+      function addPriceLine() {
+        const wrap = document.getElementById("price-lines");
+        wrap.insertAdjacentHTML("beforeend", priceLineHTML(true));
+        wrap.lastElementChild.querySelector(".f-pieces").focus();
       }
 
       function removePriceLine(button) {
@@ -361,10 +358,11 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
       // Rows share the same date and are displayed together as one day in the history.
       async function saveSale() {
         const date = document.getElementById("f-date").value;
-        const lines = getSaleLines();
+        const allLines = getSaleLines();
+        const lines = allLines.filter(x => x.pieces > 0 || x.price > 0);
         if (!date) return showToast("Pick a date", true);
         if (!lines.length || lines.some(x => !x.pieces || x.pieces < 1 || !x.price || x.price < 1)) {
-          return showToast("Fill in bottles and price for every line", true);
+          return showToast("Enter both bottles and price on each used line", true);
         }
         const payload = lines.map(x => ({ date, pieces: x.pieces, price_per_bottle: x.price }));
         const saveButton = document.getElementById("save-sale-btn");
@@ -372,11 +370,7 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
         saveButton.textContent = "Saving...";
         try {
           await db("aminul_sales", "POST", payload);
-          document.getElementById("price-lines").innerHTML = `
-            <div class="price-line two">
-              <div class="form-group"><label>Bottles sold</label><input type="number" class="f-pieces" placeholder="0" min="1" inputmode="numeric" oninput="updatePreview()" /></div>
-              <div class="form-group"><label>Price per bottle (৳)</label><input type="number" class="f-price" placeholder="0" min="1" inputmode="numeric" oninput="updatePreview()" /></div>
-            </div>`;
+          resetPriceLines();
           document.getElementById("preview").style.display = "none";
           showToast("Day's sales saved ✓");
           await Promise.all([loadToday(), loadMonth(), loadActivity()]);
@@ -387,6 +381,34 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
           saveButton.disabled = false;
           saveButton.innerHTML = "&#10003; Save day's sales";
         }
+      }
+
+      async function editSale(id, oldPieces, oldPrice) {
+        const piecesText = prompt("Update bottle count:", oldPieces);
+        if (piecesText === null) return;
+        const priceText = prompt("Update price per bottle (৳):", oldPrice);
+        if (priceText === null) return;
+        const pieces = Number(piecesText), price_per_bottle = Number(priceText);
+        if (!Number.isInteger(pieces) || pieces <= 0 || !Number.isFinite(price_per_bottle) || price_per_bottle <= 0) return showToast("Enter valid positive values", true);
+        try {
+          await db("aminul_sales?id=eq." + encodeURIComponent(id), "PATCH", { pieces, price_per_bottle });
+          showToast("Sale updated");
+          await Promise.all([loadToday(),loadMonth(),loadActivity()]);
+        } catch(e) { showToast(e.message || "Could not update sale", true); }
+      }
+
+      async function editBaki(id, oldPieces, oldRate) {
+        const piecesText = prompt("Update bottle count:", oldPieces);
+        if (piecesText === null) return;
+        const rateText = prompt("Update price per bottle (৳):", oldRate);
+        if (rateText === null) return;
+        const pieces = Number(piecesText), price_per_piece = Number(rateText);
+        if (!Number.isInteger(pieces) || pieces <= 0 || !Number.isFinite(price_per_piece) || price_per_piece <= 0) return showToast("Enter valid positive values", true);
+        try {
+          await db("baki_entries?id=eq." + encodeURIComponent(id), "PATCH", { pieces, price_per_piece });
+          showToast("Baki entry updated");
+          await Promise.all([loadBaki(),loadToday(),loadMonth(),loadActivity()]);
+        } catch(e) { showToast(e.message || "Could not update baki entry", true); }
       }
 
       // ── delete a sales price line ──
@@ -423,44 +445,56 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
         }
       }
 
-      // Shared monthly summary, visible on both tabs.
+      // Shared monthly summary. Revenue is counted when bottles are sold, not when baki is repaid.
       async function loadMonth() {
         const statsEl = document.getElementById("month-stats");
         const { from, to } = monthRange(document.getElementById("month-select").value);
         statsEl.innerHTML = '<div class="loader" style="grid-column:1/-1">Loading summary...</div>';
         try {
-          const [salesRows, paidRows, allBakiRows, customerRows] = await Promise.all([
+          const [salesRows, bakiRowsForMonth, allBakiRows, customerRows] = await Promise.all([
             db(`aminul_sales?date=gte.${from}&date=lte.${to}&select=pieces,price_per_bottle`),
-            db(`baki_entries?date=gte.${from}&date=lte.${to}&type=eq.paid&select=pieces,customer_id`),
-            db(`baki_entries?date=lte.${to}&select=pieces,customer_id,type,date`),
-            db("customers?select=id,price_per_piece"),
+            db(`baki_entries?date=gte.${from}&date=lte.${to}&select=pieces,customer_id,type,price_per_piece,date,created_at`),
+            db(`baki_entries?date=lte.${to}&order=date.asc,created_at.asc&select=pieces,customer_id,type,price_per_piece,date,created_at`),
+            getCustomers(),
           ]);
-          const customerMap = Object.fromEntries(customerRows.map(c => [c.id, Number(c.price_per_piece || 0)]));
+          const customerMap = Object.fromEntries(customerRows.map(c => [c.id, c]));
+          const rateOf = r => Number(r.price_per_piece ?? customerMap[r.customer_id]?.price_per_piece ?? 0);
           const cashPieces = salesRows.reduce((sum, r) => sum + Number(r.pieces || 0), 0);
           const cashCollected = salesRows.reduce((sum, r) => sum + Number(r.pieces || 0) * Number(r.price_per_bottle || 0), 0);
-          const bakiPiecesSold = allBakiRows
-            .filter(r => r.type === "credit" && r.date >= from && r.date <= to)
-            .reduce((sum, r) => sum + Number(r.pieces || 0), 0);
-          const collectedFromBaki = paidRows.reduce((sum, r) => sum + Number(r.pieces || 0) * Number(customerMap[r.customer_id] || 0), 0);
-          const outstandingByCustomer = {};
+          const creditsThisMonth = bakiRowsForMonth.filter(r => r.type === "credit");
+          const bakiPiecesSold = creditsThisMonth.reduce((sum, r) => sum + Number(r.pieces || 0), 0);
+          const bakiSalesValue = creditsThisMonth.reduce((sum, r) => sum + Number(r.pieces || 0) * rateOf(r), 0);
+          const paidThisMonth = bakiRowsForMonth.filter(r => r.type === "paid");
+          const collectedFromBaki = paidThisMonth.reduce((sum, r) => sum + Number(r.pieces || 0) * rateOf(r), 0);
+
+          // FIFO allocation preserves the original price of each baki transaction.
+          const creditQueues = {};
           allBakiRows.forEach(r => {
-            const key = r.customer_id;
-            if (!outstandingByCustomer[key]) outstandingByCustomer[key] = 0;
-            outstandingByCustomer[key] += r.type === "credit" ? Number(r.pieces || 0) : -Number(r.pieces || 0);
+            const id = r.customer_id;
+            if (!creditQueues[id]) creditQueues[id] = [];
+            if (r.type === "credit") creditQueues[id].push({ remaining: Number(r.pieces || 0), rate: rateOf(r) });
+            else {
+              let payment = Number(r.pieces || 0);
+              for (const credit of creditQueues[id]) {
+                if (payment <= 0) break;
+                const used = Math.min(payment, credit.remaining);
+                credit.remaining -= used;
+                payment -= used;
+              }
+            }
           });
-          const bakiAmount = Object.entries(outstandingByCustomer)
-            .reduce((sum, [id, pieces]) => sum + Math.max(0, pieces) * Number(customerMap[id] || 0), 0);
+          const outstandingAmount = Object.values(creditQueues).flat().reduce((sum, x) => sum + x.remaining * x.rate, 0);
           const soldPieces = cashPieces + bakiPiecesSold;
           const collected = cashCollected + collectedFromBaki;
           const cut = soldPieces * AMINUL_CUT;
-          const profit = collected + bakiAmount - cut;
+          const profit = cashCollected + bakiSalesValue - cut;
 
           statsEl.innerHTML = `
             <div class="stat"><div class="stat-label">Bottles sold</div><div class="stat-value">${fmt(soldPieces)}</div></div>
             <div class="stat"><div class="stat-label">Collected</div><div class="stat-value">${fmt(collected)}৳</div></div>
-            <div class="stat"><div class="stat-label">Baki</div><div class="stat-value">${fmt(bakiAmount)}৳</div></div>
+            <div class="stat"><div class="stat-label">Still unpaid</div><div class="stat-value">${fmt(outstandingAmount)}৳</div></div>
             <div class="stat"><div class="stat-label">Aminul's cut</div><div class="stat-value">${fmt(cut)}৳</div></div>
-            <div class="stat wide"><div class="stat-label">Your profit</div><div class="stat-value">${fmt(profit)}৳</div></div>`;
+            <div class="stat wide"><div class="stat-label">Your profit (sales − cut)</div><div class="stat-value">${fmt(profit)}৳</div></div>`;
         } catch (e) {
           console.error(e);
           statsEl.innerHTML = '<div class="empty" style="grid-column:1/-1">Could not load monthly summary</div>';
@@ -470,7 +504,7 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
       // Shared daily activity log for both Sales and Baki tabs.
       async function loadActivity() {
         const target = document.getElementById("activity-list");
-        const month = document.getElementById("activity-month-select").value;
+        const month = document.getElementById("month-select").value;
         if (!month) return;
         target.innerHTML = '<div class="loader">Loading...</div>';
         const { from, to } = monthRange(month);
@@ -478,7 +512,7 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
           const [sales, baki, customerRows] = await Promise.all([
             db(`aminul_sales?date=gte.${from}&date=lte.${to}&order=date.desc,created_at.desc&select=*`),
             db(`baki_entries?date=gte.${from}&date=lte.${to}&type=eq.credit&order=date.desc,created_at.desc&select=*`),
-            db("customers?select=id,name,price_per_piece"),
+            getCustomers(),
           ]);
           const customerMap = Object.fromEntries(customerRows.map(c => [c.id, c]));
           const dates = [...new Set([...sales.map(r => r.date), ...baki.map(r => r.date)])].sort().reverse();
@@ -501,24 +535,25 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
               const key = r.customer_id;
               if (!bakiByCustomer[key]) bakiByCustomer[key] = { name: c ? c.name : "Unknown customer", pieces: 0, amount: 0, rows: [] };
               bakiByCustomer[key].pieces += Number(r.pieces || 0);
-              bakiByCustomer[key].amount += Number(r.pieces || 0) * Number(c?.price_per_piece || 0);
+              bakiByCustomer[key].amount += Number(r.pieces || 0) * Number(r.price_per_piece ?? c?.price_per_piece ?? 0);
               bakiByCustomer[key].rows.push(r);
             });
             const bakiGroups = Object.values(bakiByCustomer);
             const bakiPieces = bakiGroups.reduce((sum, x) => sum + x.pieces, 0);
             const totalPieces = cashPieces + bakiPieces;
+            const dailyCut = totalPieces * AMINUL_CUT;
             const cashDetails = day.cash.length ? day.cash.map(r => `
               <div class="row-sub" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
                 <span>${fmt(r.pieces)} × ${fmt(r.price_per_bottle)}৳ = ${fmt(r.pieces * r.price_per_bottle)}৳</span>
-                <span class="del" onclick="deleteSale('${r.id}')">&#10005;</span>
+                <span class="history-btn" onclick="editSale('${r.id}',${Number(r.pieces)},${Number(r.price_per_bottle)})">Edit</span><span class="del" onclick="deleteSale('${r.id}')">&#10005;</span>
               </div>`).join("") : '<div class="row-sub">No cash sales</div>';
             const bakiDetails = bakiGroups.length ? bakiGroups.map(group => `
               <div style="margin-top:7px">
                 <div class="row-main" style="font-size:13px">${esc(group.name)}: ${fmt(group.pieces)} bottles, ${fmt(group.amount)}৳</div>
-                ${group.rows.map(r => `<div class="row-sub" style="text-align:right"><span class="del" onclick="deleteBaki('${r.id}')">&#10005;</span></div>`).join("")}
+                ${group.rows.map(r => `<div class="row-sub" style="display:flex;justify-content:flex-end;align-items:center;gap:8px">${fmt(r.pieces)} bottles · ${fmt(r.price_per_piece ?? customerMap[r.customer_id]?.price_per_piece ?? 0)}৳ each <span class="history-btn" onclick="editBaki('${r.id}',${Number(r.pieces)},${Number(r.price_per_piece ?? customerMap[r.customer_id]?.price_per_piece ?? 0)})">Edit</span><span class="del" onclick="deleteBaki('${r.id}')">&#10005;</span></div>`).join("")}
               </div>`).join("") : '<div class="row-sub">No baki sales</div>';
             return `
-              <div class="day-head"><span>${dayLabel(date)}</span><span>${fmt(totalPieces)} bottles total</span></div>
+              <div class="day-head"><span>${dayLabel(date)}</span><span>${fmt(totalPieces)} bottles · Cut ${fmt(dailyCut)}৳</span></div>
               <div style="padding:10px 0 13px;border-bottom:1px solid #eee">
                 <div class="row-main" style="font-size:14px">Cash sales</div>
                 <div class="row-sub">${fmt(cashPieces)} bottles · ${fmt(cashAmount)}৳ total</div>
@@ -545,6 +580,7 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
         document.getElementById("view-baki").style.display = v === "baki" ? "block" : "none";
         document.getElementById("tab-sales").classList.toggle("active", v === "sales");
         document.getElementById("tab-baki").classList.toggle("active", v === "baki");
+        document.getElementById("shared-activity-card").style.display = v === "sales" ? "block" : "none";
         if (v === "baki" && !bakiLoaded) loadBaki();
       }
 
@@ -553,12 +589,27 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
       }
       function customerById(id) { return customers.find((c) => c.id === id); }
 
+      function customerOutstandingAmount(cid) {
+        const c = customerById(cid);
+        const rows = bakiRows.filter(r => r.customer_id === cid).slice().sort((a,b) => String(a.date).localeCompare(String(b.date)) || String(a.created_at || "").localeCompare(String(b.created_at || "")));
+        const queue = [];
+        rows.forEach(r => {
+          if (r.type === "credit") queue.push({ remaining:Number(r.pieces||0), rate:Number(r.price_per_piece ?? c?.price_per_piece ?? 0) });
+          else {
+            let pay = Number(r.pieces||0);
+            for (const credit of queue) { if (pay <= 0) break; const used = Math.min(pay,credit.remaining); credit.remaining -= used; pay -= used; }
+          }
+        });
+        return queue.reduce((sum,x) => sum + x.remaining*x.rate,0);
+      }
+
       async function loadBaki() {
         try {
           [customers, bakiRows] = await Promise.all([
-            db("customers?order=name.asc&select=id,name,price_per_piece"),
+            getCustomers(),
             db("baki_entries?order=created_at.desc&select=*"),
           ]);
+          customers.sort((a,b) => a.name.localeCompare(b.name));
           bakiLoaded = true;
           const sel = document.getElementById("b-cust");
           const keep = sel.value;
@@ -577,9 +628,9 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
         const owing = customers
           .map((c) => ({ c, b: bakiBalance(c.id) }))
           .filter((x) => x.b > 0)
-          .sort((a, b) => b.b * b.c.price_per_piece - a.b * a.c.price_per_piece);
+          .sort((a, b) => customerOutstandingAmount(b.c.id) - customerOutstandingAmount(a.c.id));
         const totalPcs = owing.reduce((s, x) => s + x.b, 0);
-        const totalMoney = owing.reduce((s, x) => s + x.b * x.c.price_per_piece, 0);
+        const totalMoney = owing.reduce((s, x) => s + customerOutstandingAmount(x.c.id), 0);
 
         document.getElementById("b-val").textContent = fmt(totalMoney) + "৳";
         document.getElementById("b-sub").textContent = totalPcs > 0 ? fmt(totalPcs) + " bottles owed" : "Nobody owes anything";
@@ -595,7 +646,7 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
                 <div class="row-right">
                   <div>
                     <div class="row-main" style="text-align:right">${fmt(x.b)} bottles</div>
-                    <div class="row-amt">${fmt(x.b * x.c.price_per_piece)}৳</div>
+                    <div class="row-amt">${fmt(customerOutstandingAmount(x.c.id))}৳</div>
                   </div>
                   <button class="pay-btn" onclick="payFor('${x.c.id}')">Paid</button>
                 </div>
@@ -654,7 +705,9 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
         document.getElementById("b-pieces").scrollIntoView({ behavior: "smooth", block: "center" });
       }
 
+      let savingBaki = false;
       async function saveBaki() {
+        if (savingBaki) return;
         const customer_id = document.getElementById("b-cust").value;
         const date = document.getElementById("b-date").value;
         const pieces = parseInt(document.getElementById("b-pieces").value);
@@ -664,18 +717,33 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
         if (bakiMode === "paid" && pieces > bakiBalance(customer_id)) {
           return showToast(customerById(customer_id).name + " only owes " + fmt(bakiBalance(customer_id)) + " bottles", true);
         }
+        const saveBtn = document.querySelector('#view-baki .card .btn');
+        savingBaki = true;
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Saving..."; }
         try {
-          await db("baki_entries", "POST", { customer_id, date, pieces, type: bakiMode });
+          const customer = customerById(customer_id);
+          const payload = { customer_id, date, pieces, type: bakiMode, price_per_piece: Number(customer?.price_per_piece || 0) };
+          await db("baki_entries", "POST", payload);
           document.getElementById("b-pieces").value = "";
           showToast("Saved ✓");
           await Promise.all([loadBaki(), loadToday(), loadMonth(), loadActivity()]);
         } catch (e) {
-          showToast("Something went wrong", true);
+          console.error(e);
+          showToast(e.message || "Something went wrong", true);
+        } finally {
+          savingBaki = false;
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "&#10003; Save"; }
         }
       }
 
       async function deleteBaki(id) {
-        if (!confirm("Delete this entry?")) return;
+        const target = bakiRows.find(r => String(r.id) === String(id));
+        if (target?.type === "credit") {
+          const paid = bakiRows.filter(r => r.customer_id === target.customer_id && r.type === "paid").reduce((sum,r) => sum + Number(r.pieces||0),0);
+          const credits = bakiRows.filter(r => r.customer_id === target.customer_id && r.type === "credit").reduce((sum,r) => sum + Number(r.pieces||0),0);
+          if (credits - Number(target.pieces||0) < paid) return showToast("Cannot delete: this baki has already been paid back", true);
+        }
+        if (!confirm("Delete this entry? The customer's bottle balance and history will change.")) return;
         try {
           await db("baki_entries?id=eq." + id, "DELETE");
           showToast("Deleted");
@@ -688,6 +756,7 @@ const SUPABASE_URL = "https://ylmcotxwoxuyeheicyvu.supabase.co";
       document.getElementById("b-date").value = todayStr();
 
       document.getElementById("f-date").value = todayStr();
+      resetPriceLines();
       populateMonths();
       loadToday();
       loadMonth();
